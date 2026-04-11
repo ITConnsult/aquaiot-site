@@ -17,3 +17,13 @@ public_html/aquaiot-v2/
 
 # Backup de .git antigo em public/ (se existir)
 public_html/public/.git.legacy-public-folder/
+
+# Local na raiz do domínio — não versionar (IDE, backups, notas, builds)
+.claude/
+_backups/
+logs/
+aquaiot_app.zip
+aquaiot_app/
+aquaiot_app_src/
+/aquaiot-*.md
+/guia-equipe.md
