@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaIOT — Telemetria de Água para Condomínios Inteligentes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0b1a2e;
+      --navy-mid: #0f2240;
+      --navy-light: #163356;
+      --blue: #1a5cad;
+      --blue-bright: #2171d4;
+      --cyan: #00d4ff;
+      --cyan-dim: #00a8cc;
+      --white: #f0f4ff;
+      --gray: #8899bb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .syne { font-family: 'Syne', sans-serif; }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.035;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── GRID BACKGROUND ── */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ── GLOW EFFECTS ── */
+    .glow-cyan { box-shadow: 0 0 40px rgba(0,212,255,0.2), 0 0 80px rgba(0,212,255,0.08); }
+    .glow-blue { box-shadow: 0 0 40px rgba(26,92,173,0.4); }
+    .text-glow { text-shadow: 0 0 40px rgba(0,212,255,0.4); }
+
+    /* ── ANIMATED GRADIENT BORDER ── */
+    .border-anim {
+      position: relative;
+      background: linear-gradient(var(--navy-mid), var(--navy-mid)) padding-box,
+                  linear-gradient(135deg, var(--cyan), var(--blue), var(--cyan)) border-box;
+      border: 1px solid transparent;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1rem 0;
+      transition: all 0.3s ease;
+    }
+    nav.scrolled {
+      background: rgba(11,26,46,0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,212,255,0.1);
+      padding: 0.6rem 0;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+    }
+
+    /* ── WATER LEVEL ANIMATION ── */
+    @keyframes wave {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes fillUp {
+      from { height: 20%; }
+      to { height: 72%; }
+    }
+    .water-fill { animation: fillUp 2.5s cubic-bezier(.4,0,.2,1) forwards 0.5s; }
+    .wave-path { animation: wave 3s linear infinite; }
+
+    /* ── STATS COUNT ── */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stat-anim { animation: countUp 0.6s ease forwards; }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* ── CARD HOVER ── */
+    .card-hover {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,212,255,0.15);
+    }
+
+    /* ── TANK SVG ── */
+    .tank-container { position: relative; width: 140px; height: 200px; }
+
+    /* ── PLAN CARD FEATURED ── */
+    .plan-featured {
+      background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(26,92,173,0.2));
+      border: 1px solid rgba(0,212,255,0.3);
+      transform: scale(1.05);
+    }
+
+    /* ── PULSE RING ── */
+    @keyframes pulseRing {
+      0% { transform: scale(0.8); opacity: 0.8; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+    .pulse-ring::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      animation: pulseRing 2s ease-out infinite;
+    }
+
+    /* ── TICKER ANIMATION ── */
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track { animation: ticker 30s linear infinite; }
+
+    /* ── FLOATING BADGE ── */
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .float { animation: floatBadge 4s ease-in-out infinite; }
+    .float-delay { animation: floatBadge 4s ease-in-out infinite 1s; }
+    .float-delay2 { animation: floatBadge 4s ease-in-out infinite 2s; }
+
+    /* ── MOBILE MENU ── */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: block; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--navy); }
+    ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+    /* ── SECTION DIVIDER ── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,0.3), transparent);
+    }
+
+    /* Data monitoring animation */
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+    .blink { animation: blinkDot 1.5s ease infinite; }
+    .blink-2 { animation: blinkDot 1.5s ease infinite 0.5s; }
+    .blink-3 { animation: blinkDot 1.5s ease infinite 1s; }
+
+    /* Progress bar animation */
+    @keyframes progressFill {
+      from { width: 0%; }
+      to { width: var(--target-width); }
+    }
+    .progress-bar { animation: progressFill 1.5s ease forwards 0.3s; width: 0%; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+    <!-- Logo -->
+    <a href="#hero" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 relative">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="19" stroke="#00d4ff" stroke-width="1.5"/>
+          <path d="M20 8 C14 14 10 17 10 22 C10 28.6 14.5 33 20 33 C25.5 33 30 28.6 30 22 C30 17 26 14 20 8Z" fill="#1a5cad" stroke="#00d4ff" stroke-width="1"/>
+          <path d="M14 22 C14 25.3 16.7 28 20 28 C23.3 28 26 25.3 26 22 C26 19 24 17 22 16" stroke="#00d4ff" stroke-width="1" fill="none" opacity="0.5"/>
+          <circle cx="20" cy="20" r="2" fill="#00d4ff"/>
+        </svg>
+      </div>
+      <span class="syne font-bold text-xl tracking-wide">AQUA<span style="color:var(--cyan)">IOT</span></span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#solucao" class="text-sm font-medium text-gray-300 hover:text-cyan-400 transition-colors">Solução</a>
+      <a href="#planos" class="text-sm font-medium text-gray-300 hover:text-cyan-400 transition-colors">Planos</a>
+      <a href="#beneficios" class="text-sm font-medium text-gray-300 hover:text-cyan-400 transition-colors">Benefícios</a>
+      <a href="#sobre" class="text-sm font-medium text-gray-300 hover:text-cyan-400 transition-colors">Sobre</a>
+      <a href="#faq" class="text-sm font-medium text-gray-300 hover:text-cyan-400 transition-colors">FAQ</a>
+    </div>
+
+    <!-- CTA -->
+    <div class="hidden md:flex items-center gap-4">
+      <a href="https://wa.me/5548998624844?text=Olá! Gostaria de saber mais sobre o sistema AquaIOT"
+         target="_blank"
+         class="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300"
+         style="background: linear-gradient(135deg, #00d4ff, #1a5cad); color: #fff; box-shadow: 0 0 20px rgba(0,212,255,0.3);">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Fale Conosco
+      </a>
+    </div>
+
+    <!-- Mobile Hamburger -->
+    <button id="menu-btn" class="md:hidden text-white" onclick="document.getElementById('mobile-menu').classList.toggle('open')">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="md:hidden" style="background: rgba(11,26,46,0.98); backdrop-filter: blur(20px);">
+    <div class="px-6 py-4 flex flex-col gap-4">
+      <a href="#solucao" class="text-gray-300 py-2 border-b border-gray-800" onclick="document.getElementById('mobile-menu').classList.remove('open')">Solução</a>
+      <a href="#planos" class="text-gray-300 py-2 border-b border-gray-800" onclick="document.getElementById('mobile-menu').classList.remove('open')">Planos</a>
+      <a href="#beneficios" class="text-gray-300 py-2 border-b border-gray-800" onclick="document.getElementById('mobile-menu').classList.remove('open')">Benefícios</a>
+      <a href="#sobre" class="text-gray-300 py-2 border-b border-gray-800" onclick="document.getElementById('mobile-menu').classList.remove('open')">Sobre</a>
+      <a href="#faq" class="text-gray-300 py-2" onclick="document.getElementById('mobile-menu').classList.remove('open')">FAQ</a>
+      <a href="https://wa.me/5548998624844" target="_blank" class="text-center py-3 rounded-full font-semibold text-white mt-2" style="background: linear-gradient(135deg,#00d4ff,#1a5cad);">WhatsApp</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════ -->
+<section id="hero" class="hero grid-bg" style="padding-top: 80px;">
+  <!-- Orbs -->
+  <div class="hero-orb w-96 h-96" style="background: rgba(0,212,255,0.12); top: -100px; right: -80px;"></div>
+  <div class="hero-orb w-80 h-80" style="background: rgba(26,92,173,0.2); bottom: -50px; left: -60px;"></div>
+  <div class="hero-orb w-60 h-60" style="background: rgba(0,212,255,0.06); top: 30%; left: 30%;"></div>
+
+  <div class="max-w-7xl mx-auto px-6 py-20 w-full relative z-10">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      
+      <!-- Left: Copy -->
+      <div>
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 text-xs font-semibold tracking-widest uppercase"
+             style="background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.2); color: var(--cyan);">
+          <span class="w-2 h-2 rounded-full blink" style="background:var(--cyan);"></span>
+          IOT · Condomínios Inteligentes
+        </div>
+        
+        <h1 class="syne font-extrabold leading-tight mb-6" style="font-size: clamp(2.2rem, 5vw, 3.8rem);">
+          Monitore a água do<br>
+          <span style="color: var(--cyan);" class="text-glow">seu condomínio</span><br>
+          em tempo real.
+        </h1>
+        
+        <p class="text-lg leading-relaxed mb-8" style="color: #8899bb; max-width: 520px;">
+          Chega de surpresas com falta d'água. Sensores de precisão + plataforma web + alertas instantâneos. 
+          Controle total na palma da mão do síndico.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap gap-4 mb-12">
+          <a href="https://wa.me/5548998624844?text=Olá! Gostaria de um orçamento para meu condomínio"
+             target="_blank"
+             class="flex items-center gap-2 px-7 py-4 rounded-full font-semibold text-base transition-all duration-300 hover:scale-105"
+             style="background: linear-gradient(135deg,#00d4ff,#1a5cad); color:#fff; box-shadow: 0 8px 30px rgba(0,212,255,0.35);">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Solicitar Orçamento
+          </a>
+          <a href="#solucao" class="flex items-center gap-2 px-7 py-4 rounded-full font-semibold text-base border transition-all duration-300 hover:bg-white/5"
+             style="border-color: rgba(0,212,255,0.3); color: var(--cyan);">
+            Ver Solução
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="flex gap-8">
+          <div>
+            <div class="syne font-extrabold text-2xl" style="color: var(--cyan);">+80</div>
+            <div class="text-xs text-gray-400 mt-1">Condomínios<br>monitorados</div>
+          </div>
+          <div class="w-px" style="background: rgba(255,255,255,0.1);"></div>
+          <div>
+            <div class="syne font-extrabold text-2xl" style="color: var(--cyan);">24/7</div>
+            <div class="text-xs text-gray-400 mt-1">Monitoramento<br>contínuo</div>
+          </div>
+          <div class="w-px" style="background: rgba(255,255,255,0.1);"></div>
+          <div>
+            <div class="syne font-extrabold text-2xl" style="color: var(--cyan);">50 min</div>
+            <div class="text-xs text-gray-400 mt-1">Instalação<br>média</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Dashboard Mockup -->
+      <div class="relative flex justify-center items-center">
+        <!-- Glow behind -->
+        <div class="absolute w-80 h-80 rounded-full" style="background: radial-gradient(circle, rgba(0,212,255,0.15) 0%, transparent 70%);"></div>
+
+        <!-- Main Phone Mockup -->
+        <div class="relative z-10" style="width: 260px;">
+          <!-- Phone frame -->
+          <div class="rounded-3xl overflow-hidden" style="background: #0a1628; border: 2px solid rgba(0,212,255,0.3); box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 40px rgba(0,212,255,0.15);">
+            
+            <!-- Phone top bar -->
+            <div class="flex items-center justify-between px-4 py-3" style="background: #0f2240; border-bottom: 1px solid rgba(0,212,255,0.15);">
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full blink" style="background:#00d4ff;"></div>
+                <span class="syne font-bold text-xs" style="color:#00d4ff;">AQUAIOT</span>
+              </div>
+              <span class="text-xs" style="color:#8899bb;">Online ●</span>
+            </div>
+
+            <!-- Content -->
+            <div class="p-4">
+              <!-- Title -->
+              <p class="text-xs font-medium mb-4" style="color:#8899bb;">Supervisão · Cond. Blue Garden</p>
+
+              <!-- Tanks Row -->
+              <div class="grid grid-cols-2 gap-3 mb-4">
+                <!-- Tank 1: Superior -->
+                <div class="rounded-xl p-3 text-center" style="background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.15);">
+                  <p class="text-xs mb-2" style="color:#8899bb;">Reserv. Superior</p>
+                  <!-- Tank SVG -->
+                  <div class="relative mx-auto mb-2" style="width:60px; height:80px;">
+                    <svg viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="absolute inset-0 w-full h-full">
+                      <!-- Tank body -->
+                      <rect x="5" y="10" width="50" height="65" rx="4" stroke="rgba(0,212,255,0.4)" stroke-width="1.5" fill="rgba(0,212,255,0.05)"/>
+                      <!-- Water fill (animated) -->
+                      <clipPath id="tankClip1">
+                        <rect x="6" y="11" width="48" height="63" rx="3"/>
+                      </clipPath>
+                      <g clip-path="url(#tankClip1)">
+                        <rect x="0" y="30" width="60" height="45" fill="url(#waterGrad)" opacity="0.8" class="water-fill" style="animation-fill-mode:both;"/>
+                        <!-- Wave -->
+                        <path d="M-10 30 Q0 26 10 30 Q20 34 30 30 Q40 26 50 30 Q60 34 70 30 Q80 26 90 30 Q100 34 110 30" stroke="rgba(0,212,255,0.6)" stroke-width="1.5" fill="none" class="wave-path"/>
+                      </g>
+                      <!-- Percentage -->
+                      <text x="30" y="52" text-anchor="middle" fill="white" font-family="Syne,sans-serif" font-size="12" font-weight="700">89%</text>
+                      <!-- Level markers -->
+                      <line x1="5" y1="20" x2="10" y2="20" stroke="rgba(0,212,255,0.4)" stroke-width="1"/>
+                      <line x1="5" y1="40" x2="10" y2="40" stroke="rgba(255,200,0,0.4)" stroke-width="1"/>
+                      <line x1="5" y1="65" x2="10" y2="65" stroke="rgba(255,80,80,0.4)" stroke-width="1"/>
+                      <defs>
+                        <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.6"/>
+                          <stop offset="100%" stop-color="#1a5cad" stop-opacity="0.9"/>
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </div>
+                  <div class="flex items-center justify-center gap-1">
+                    <div class="w-1.5 h-1.5 rounded-full blink-2" style="background:#22c55e;"></div>
+                    <span class="text-xs" style="color:#22c55e;">Normal</span>
+                  </div>
+                </div>
+
+                <!-- Tank 2: Inferior -->
+                <div class="rounded-xl p-3 text-center" style="background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.15);">
+                  <p class="text-xs mb-2" style="color:#8899bb;">Reserv. Inferior</p>
+                  <div class="relative mx-auto mb-2" style="width:60px; height:80px;">
+                    <svg viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="absolute inset-0 w-full h-full">
+                      <rect x="5" y="10" width="50" height="65" rx="4" stroke="rgba(0,212,255,0.4)" stroke-width="1.5" fill="rgba(0,212,255,0.05)"/>
+                      <clipPath id="tankClip2">
+                        <rect x="6" y="11" width="48" height="63" rx="3"/>
+                      </clipPath>
+                      <g clip-path="url(#tankClip2)">
+                        <rect x="0" y="48" width="60" height="30" fill="url(#waterGrad2)" opacity="0.8"/>
+                        <path d="M-10 48 Q0 44 10 48 Q20 52 30 48 Q40 44 50 48 Q60 52 70 48 Q80 44 90 48" stroke="rgba(0,212,255,0.6)" stroke-width="1.5" fill="none" class="wave-path" style="animation-delay: 1.5s;"/>
+                      </g>
+                      <text x="30" y="52" text-anchor="middle" fill="white" font-family="Syne,sans-serif" font-size="12" font-weight="700">45%</text>
+                      <defs>
+                        <linearGradient id="waterGrad2" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.6"/>
+                          <stop offset="100%" stop-color="#1a5cad" stop-opacity="0.9"/>
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </div>
+                  <div class="flex items-center justify-center gap-1">
+                    <div class="w-1.5 h-1.5 rounded-full" style="background:#facc15;"></div>
+                    <span class="text-xs" style="color:#facc15;">Atenção</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pump Status -->
+              <div class="rounded-xl p-3 mb-3" style="background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.15);">
+                <p class="text-xs mb-2" style="color:#8899bb;">Status das Bombas</p>
+                <div class="flex justify-between">
+                  <div class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full blink" style="background:#22c55e;"></div>
+                    <span class="text-xs">Bomba 01</span>
+                  </div>
+                  <span class="text-xs font-semibold" style="color:#22c55e;">Ligada</span>
+                </div>
+                <div class="flex justify-between mt-1">
+                  <div class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full" style="background:#6b7280;"></div>
+                    <span class="text-xs">Bomba 02</span>
+                  </div>
+                  <span class="text-xs font-semibold" style="color:#6b7280;">Desligada</span>
+                </div>
+              </div>
+
+              <!-- Consumption -->
+              <div class="flex justify-between items-center px-2">
+                <div class="text-center">
+                  <div class="syne font-bold text-sm" style="color:#00d4ff;">6.921 m³</div>
+                  <div class="text-xs" style="color:#8899bb;">Consumo</div>
+                </div>
+                <div class="text-center">
+                  <div class="syne font-bold text-xs" style="color:#22c55e;">Online</div>
+                  <div class="text-xs" style="color:#8899bb;">Sistema</div>
+                </div>
+                <div class="text-center">
+                  <div class="syne font-bold text-xs" style="color:#00d4ff;">0 alertas</div>
+                  <div class="text-xs" style="color:#8899bb;">Hoje</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating badges -->
+        <div class="absolute float" style="top: 5%; right: -5%; z-index:20;">
+          <div class="rounded-xl px-3 py-2 flex items-center gap-2" style="background: rgba(11,26,46,0.9); border: 1px solid rgba(0,212,255,0.3); backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background: rgba(34,197,94,0.15);">
+              <svg class="w-4 h-4" style="color:#22c55e;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-white">Alerta enviado</p>
+              <p class="text-xs" style="color:#8899bb;">Nível baixo detectado</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="absolute float-delay2" style="bottom: 10%; left: -8%; z-index:20;">
+          <div class="rounded-xl px-3 py-2 flex items-center gap-2" style="background: rgba(11,26,46,0.9); border: 1px solid rgba(0,212,255,0.3); backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(0,0,0,0.3);">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background: rgba(0,212,255,0.15);">
+              <svg class="w-4 h-4" style="color:#00d4ff;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-white">Relatório gerado</p>
+              <p class="text-xs" style="color:#8899bb;">Mensal · Outubro 2024</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50">
+    <span class="text-xs tracking-widest uppercase" style="color:#8899bb;">Saiba mais</span>
+    <div class="w-px h-8" style="background: linear-gradient(to bottom, #8899bb, transparent);"></div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     CLIENTS TICKER
+═══════════════════════════════════════════════ -->
+<div class="py-6 overflow-hidden" style="background: rgba(0,212,255,0.05); border-top: 1px solid rgba(0,212,255,0.1); border-bottom: 1px solid rgba(0,212,255,0.1);">
+  <div class="relative">
+    <div class="ticker-track flex gap-16 whitespace-nowrap" style="width: max-content;">
+      <!-- Duplicated for seamless loop -->
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Condomínio Blue Garden</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Condomínio Moriá</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Residencial das Águas</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Edifício Central Park</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Condomínio Parque Sul</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Torres do Atlântico</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Residencial Ilha Verde</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Condomínio Blue Garden</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Condomínio Moriá</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Residencial das Águas</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Edifício Central Park</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Condomínio Parque Sul</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Torres do Atlântico</span>
+      <span class="text-sm font-semibold" style="color: rgba(136,153,187,0.7);">● Residencial Ilha Verde</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     PROBLEMA / SOLUÇÃO
+═══════════════════════════════════════════════ -->
+<section id="solucao" class="py-28 relative" style="background: var(--navy);">
+  <div class="max-w-7xl mx-auto px-6">
+    
+    <!-- Label -->
+    <div class="text-center mb-16 reveal">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 text-xs font-semibold tracking-widest uppercase"
+           style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2); color: var(--cyan);">
+        Nossa Solução
+      </div>
+      <h2 class="syne font-extrabold mb-4" style="font-size: clamp(1.8rem, 4vw, 3rem);">
+        Você ainda depende de <span style="color: var(--cyan);">boias analógicas?</span>
+      </h2>
+      <p class="text-lg max-w-2xl mx-auto" style="color: #8899bb;">
+        A AquaIOT substitui o sistema antigo por sensores de precisão conectados à internet. 
+        Você vê tudo em tempo real, de qualquer lugar.
+      </p>
+    </div>
+
+    <!-- Problem vs Solution -->
+    <div class="grid md:grid-cols-2 gap-8 mb-20">
+      <!-- Problem -->
+      <div class="rounded-2xl p-8 reveal-left" style="background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.2);">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: rgba(239,68,68,0.15);">
+            <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </div>
+          <h3 class="syne font-bold text-xl text-red-400">Sem monitoramento</h3>
+        </div>
+        <ul class="space-y-4">
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-5 h-5 flex-shrink-0 rounded-full flex items-center justify-center" style="background:rgba(239,68,68,0.15);">
+              <svg class="w-3 h-3 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+            </span>
+            <span class="text-gray-300">Condôminos reclamam de falta d'água de surpresa</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-5 h-5 flex-shrink-0 rounded-full flex items-center justify-center" style="background:rgba(239,68,68,0.15);">
+              <svg class="w-3 h-3 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+            </span>
+            <span class="text-gray-300">Bomba quebra sem que ninguém perceba</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-5 h-5 flex-shrink-0 rounded-full flex items-center justify-center" style="background:rgba(239,68,68,0.15);">
+              <svg class="w-3 h-3 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+            </span>
+            <span class="text-gray-300">Vistorias manuais consomem tempo e dinheiro</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-5 h-5 flex-shrink-0 rounded-full flex items-center justify-center" style="background:rgba(239,68,68,0.15);">
+              <svg class="w-3 h-3 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/></svg>
+            </span>
+            <span class="text-gray-300">Desperdício de água por transbordamento</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Solution -->
+      <div class="rounded-2xl p-8 reveal-right" style="background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.2);">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: rgba(0,212,255,0.15);">
+            <svg class="w-5 h-5" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h3 class="syne font-bold text-xl" style="color:var(--cyan);">Com AquaIOT</h3>
+        </div>
+        <ul class="space-y-4">
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-5 h-5 flex-shrink-0 rounded-full flex items-center justify-center" style="background:rgba(0,212,255,0.15);">
+              <svg class="w-3 h-3" style="color:var(--cyan);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </span>
+            <span class="text-gray-300">Alertas automáticos antes da falta d'água</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-5 h-5 flex-shrink-0 rounded-full flex items-center justify-center" style="background:rgba(0,212,255,0.15);">
+              <svg class="w-3 h-3" style="color:var(--cyan);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </span>
+            <span class="text-gray-300">Status das bombas em tempo real no celular</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-5 h-5 flex-shrink-0 rounded-full flex items-center justify-center" style="background:rgba(0,212,255,0.15);">
+              <svg class="w-3 h-3" style="color:var(--cyan);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </span>
+            <span class="text-gray-300">Histórico e relatórios automáticos de consumo</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-5 h-5 flex-shrink-0 rounded-full flex items-center justify-center" style="background:rgba(0,212,255,0.15);">
+              <svg class="w-3 h-3" style="color:var(--cyan);" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            </span>
+            <span class="text-gray-300">Gestão preventiva — sem surpresas, sem custos extras</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Feature Grid -->
+    <h3 class="syne font-bold text-center text-2xl mb-10 reveal" style="color: var(--white);">O que você pode acompanhar</h3>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Feature 1 -->
+      <div class="rounded-2xl p-6 card-hover reveal" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);" data-delay="0">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(0,212,255,0.1);">
+          <svg class="w-6 h-6" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+          </svg>
+        </div>
+        <h4 class="syne font-bold mb-2">Nível dos Reservatórios</h4>
+        <p class="text-sm" style="color:#8899bb;">Superior e inferior em tempo real, com histórico e alertas de nível crítico.</p>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="rounded-2xl p-6 card-hover reveal" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);" data-delay="100">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(0,212,255,0.1);">
+          <svg class="w-6 h-6" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <h4 class="syne font-bold mb-2">Status das Bombas</h4>
+        <p class="text-sm" style="color:#8899bb;">Ligada, desligada, em falha ou com surtos elétricos — você saberá na hora.</p>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="rounded-2xl p-6 card-hover reveal" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);" data-delay="200">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(0,212,255,0.1);">
+          <svg class="w-6 h-6" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+        </div>
+        <h4 class="syne font-bold mb-2">Consumo de Água</h4>
+        <p class="text-sm" style="color:#8899bb;">Medição em m³ com gráficos e relatórios mensais para gestão eficiente.</p>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="rounded-2xl p-6 card-hover reveal" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);" data-delay="300">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(0,212,255,0.1);">
+          <svg class="w-6 h-6" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+        </div>
+        <h4 class="syne font-bold mb-2">Alertas em Tempo Real</h4>
+        <p class="text-sm" style="color:#8899bb;">Notificações imediatas por app e WhatsApp para síndico e zelador.</p>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="rounded-2xl p-6 card-hover reveal" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);" data-delay="0">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(0,212,255,0.1);">
+          <svg class="w-6 h-6" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2v-8a9 9 0 10-18 0v8a2 2 0 002 2H8z"/>
+          </svg>
+        </div>
+        <h4 class="syne font-bold mb-2">Controle Remoto</h4>
+        <p class="text-sm" style="color:#8899bb;">Painel de controle local e remoto para ligar/desligar bombas de qualquer lugar.</p>
+      </div>
+
+      <!-- Feature 6 -->
+      <div class="rounded-2xl p-6 card-hover reveal" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);" data-delay="100">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(0,212,255,0.1);">
+          <svg class="w-6 h-6" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+          </svg>
+        </div>
+        <h4 class="syne font-bold mb-2">Revezamento de Bombas</h4>
+        <p class="text-sm" style="color:#8899bb;">Alternância automática entre bombas para prolongar a vida útil dos equipamentos.</p>
+      </div>
+
+      <!-- Feature 7 -->
+      <div class="rounded-2xl p-6 card-hover reveal" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);" data-delay="200">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(0,212,255,0.1);">
+          <svg class="w-6 h-6" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <h4 class="syne font-bold mb-2">Agendamento</h4>
+        <p class="text-sm" style="color:#8899bb;">Programe manutenções e limpezas de reservatórios com antecedência no app.</p>
+      </div>
+
+      <!-- Feature 8 -->
+      <div class="rounded-2xl p-6 card-hover reveal" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);" data-delay="300">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background: rgba(0,212,255,0.1);">
+          <svg class="w-6 h-6" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <h4 class="syne font-bold mb-2">Relatórios Completos</h4>
+        <p class="text-sm" style="color:#8899bb;">Exportação de dados históricos para apresentações em assembleias de condomínio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     HOW IT WORKS
+═══════════════════════════════════════════════ -->
+<section class="py-28 relative" style="background: var(--navy-mid);">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 text-xs font-semibold tracking-widest uppercase"
+           style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2); color: var(--cyan);">
+        Como Funciona
+      </div>
+      <h2 class="syne font-extrabold" style="font-size: clamp(1.8rem, 4vw, 3rem);">
+        Simples de instalar, <span style="color:var(--cyan);">poderoso de usar</span>
+      </h2>
+    </div>
+
+    <div class="relative">
+      <!-- Connecting line -->
+      <div class="hidden lg:block absolute top-16 left-0 right-0 h-px" style="background: linear-gradient(90deg, transparent 5%, rgba(0,212,255,0.3) 20%, rgba(0,212,255,0.3) 80%, transparent 95%); top: 56px;"></div>
+      
+      <div class="grid lg:grid-cols-4 gap-8">
+        <!-- Step 1 -->
+        <div class="text-center reveal" data-delay="0">
+          <div class="relative inline-block mb-6">
+            <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto relative z-10 pulse-ring"
+                 style="background: linear-gradient(135deg, #00d4ff, #1a5cad); box-shadow: 0 0 20px rgba(0,212,255,0.4);">
+              <span class="syne font-bold text-xl text-white">1</span>
+            </div>
+          </div>
+          <h4 class="syne font-bold text-lg mb-3">Visita Técnica</h4>
+          <p class="text-sm" style="color:#8899bb;">Nossa equipe visita o condomínio, analisa a infraestrutura e prepara o projeto personalizado.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="text-center reveal" data-delay="150">
+          <div class="relative inline-block mb-6">
+            <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto"
+                 style="background: rgba(0,212,255,0.15); border: 2px solid rgba(0,212,255,0.4);">
+              <span class="syne font-bold text-xl" style="color:var(--cyan);">2</span>
+            </div>
+          </div>
+          <h4 class="syne font-bold text-lg mb-3">Instalação dos Sensores</h4>
+          <p class="text-sm" style="color:#8899bb;">Instalamos sondas hidrostáticas nos reservatórios e conectamos o sistema elétrico das bombas.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="text-center reveal" data-delay="300">
+          <div class="relative inline-block mb-6">
+            <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto"
+                 style="background: rgba(0,212,255,0.15); border: 2px solid rgba(0,212,255,0.4);">
+              <span class="syne font-bold text-xl" style="color:var(--cyan);">3</span>
+            </div>
+          </div>
+          <h4 class="syne font-bold text-lg mb-3">Configuração da Plataforma</h4>
+          <p class="text-sm" style="color:#8899bb;">Configuramos os alertas, usuários e preferências no app e na plataforma web.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="text-center reveal" data-delay="450">
+          <div class="relative inline-block mb-6">
+            <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto"
+                 style="background: rgba(0,212,255,0.15); border: 2px solid rgba(0,212,255,0.4);">
+              <span class="syne font-bold text-xl" style="color:var(--cyan);">4</span>
+            </div>
+          </div>
+          <h4 class="syne font-bold text-lg mb-3">Monitoramento 24/7</h4>
+          <p class="text-sm" style="color:#8899bb;">Pronto! Você já tem controle total do seu sistema hídrico no celular, de qualquer lugar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     PLANOS
+═══════════════════════════════════════════════ -->
+<section id="planos" class="py-28 relative" style="background: var(--navy);">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 text-xs font-semibold tracking-widest uppercase"
+           style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2); color: var(--cyan);">
+        Planos
+      </div>
+      <h2 class="syne font-extrabold mb-4" style="font-size: clamp(1.8rem, 4vw, 3rem);">
+        Do básico ao <span style="color:var(--cyan);">completo</span>
+      </h2>
+      <p class="text-lg" style="color:#8899bb;">Escolha o plano ideal para o seu condomínio</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 items-start">
+      
+      <!-- Plano Básico -->
+      <div class="rounded-2xl p-8 card-hover reveal-left" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.15);">
+        <div class="mb-6">
+          <span class="text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full" style="background: rgba(136,153,187,0.1); color:#8899bb;">Básico</span>
+          <h3 class="syne font-extrabold text-3xl mt-4 mb-1">KIT Nível</h3>
+          <p class="text-sm" style="color:#8899bb;">Monitoramento essencial de reservatórios</p>
+        </div>
+        <div class="mb-6">
+          <span class="text-4xl syne font-extrabold">R$ 5.500</span>
+          <span class="text-sm" style="color:#8899bb;"> /kit</span>
+          <div class="mt-2 text-sm" style="color:#8899bb;">+ R$ 109,90/mês por kit · Instalação R$ 1.500</div>
+        </div>
+        <div class="section-divider mb-6"></div>
+        <ul class="space-y-3 mb-8">
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Nível do reservatório superior
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Nível do reservatório inferior
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Consumo aproximado de água
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Alertas por app e WhatsApp
+          </li>
+          <li class="flex items-center gap-3 text-sm" style="color:#8899bb;">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            Controle de bombas
+          </li>
+          <li class="flex items-center gap-3 text-sm" style="color:#8899bb;">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            Revezamento automático
+          </li>
+        </ul>
+        <a href="https://wa.me/5548998624844?text=Olá! Tenho interesse no plano Básico AquaIOT" target="_blank"
+           class="block text-center py-3 rounded-xl font-semibold text-sm transition-all hover:opacity-80"
+           style="border: 1px solid rgba(0,212,255,0.3); color: var(--cyan);">
+          Solicitar Orçamento
+        </a>
+      </div>
+
+      <!-- Plano Completo (Featured) -->
+      <div class="rounded-2xl p-8 plan-featured card-hover reveal relative" style="border: 1px solid rgba(0,212,255,0.3);">
+        <!-- Badge -->
+        <div class="absolute -top-4 left-1/2 -translate-x-1/2">
+          <span class="px-4 py-1 rounded-full text-xs font-bold syne" style="background: linear-gradient(135deg,#00d4ff,#1a5cad); color: white;">MAIS POPULAR</span>
+        </div>
+        <div class="mb-6">
+          <span class="text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full" style="background: rgba(0,212,255,0.15); color:var(--cyan);">Completo</span>
+          <h3 class="syne font-extrabold text-3xl mt-4 mb-1">KIT Completo</h3>
+          <p class="text-sm" style="color:#8899bb;">Controle total do sistema hídrico</p>
+        </div>
+        <div class="mb-6">
+          <span class="text-4xl syne font-extrabold" style="color:var(--cyan);">R$ 12.000</span>
+          <span class="text-sm" style="color:#8899bb;"> /kit</span>
+          <div class="mt-2 text-sm" style="color:#8899bb;">+ R$ 220/mês · Instalação R$ 2.000</div>
+        </div>
+        <div class="section-divider mb-6"></div>
+        <ul class="space-y-3 mb-8">
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Nível dos reservatórios superior e inferior
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Controle e proteção das bombas
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Revezamento automático de bombas
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Painel de controle local e remoto
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Consumo em tempo real
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Agendamento de manutenções
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Relatórios e histórico completo
+          </li>
+        </ul>
+        <a href="https://wa.me/5548998624844?text=Olá! Tenho interesse no plano Completo AquaIOT" target="_blank"
+           class="block text-center py-3 rounded-xl font-semibold text-sm transition-all hover:scale-105"
+           style="background: linear-gradient(135deg,#00d4ff,#1a5cad); color: white; box-shadow: 0 8px 24px rgba(0,212,255,0.3);">
+          Solicitar Orçamento
+        </a>
+      </div>
+
+      <!-- Plano Intermediário -->
+      <div class="rounded-2xl p-8 card-hover reveal-right" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.15);">
+        <div class="mb-6">
+          <span class="text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full" style="background: rgba(136,153,187,0.1); color:#8899bb;">Intermediário</span>
+          <h3 class="syne font-extrabold text-3xl mt-4 mb-1">KIT Médio</h3>
+          <p class="text-sm" style="color:#8899bb;">Nível + controle de bombas</p>
+        </div>
+        <div class="mb-6">
+          <span class="text-4xl syne font-extrabold">Sob consulta</span>
+          <div class="mt-2 text-sm" style="color:#8899bb;">Personalizado para seu condomínio</div>
+        </div>
+        <div class="section-divider mb-6"></div>
+        <ul class="space-y-3 mb-8">
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Nível dos reservatórios
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Controle e proteção das bombas
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Agendamento de limpezas e manutenções
+          </li>
+          <li class="flex items-center gap-3 text-sm">
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            Alertas e relatórios
+          </li>
+          <li class="flex items-center gap-3 text-sm" style="color:#8899bb;">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            Consumo em tempo real
+          </li>
+          <li class="flex items-center gap-3 text-sm" style="color:#8899bb;">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            Painel de controle remoto avançado
+          </li>
+        </ul>
+        <a href="https://wa.me/5548998624844?text=Olá! Tenho interesse no plano Intermediário AquaIOT" target="_blank"
+           class="block text-center py-3 rounded-xl font-semibold text-sm transition-all hover:opacity-80"
+           style="border: 1px solid rgba(0,212,255,0.3); color: var(--cyan);">
+          Solicitar Orçamento
+        </a>
+      </div>
+    </div>
+
+    <!-- Note -->
+    <p class="text-center text-sm mt-8 reveal" style="color:#8899bb;">
+      * Preços por kit/reservatório. Condomínios com múltiplos reservatórios precisam de múltiplos kits. 
+      <a href="https://wa.me/5548998624844" class="underline" style="color:var(--cyan);">Fale conosco</a> para um orçamento personalizado.
+    </p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     BENEFÍCIOS
+═══════════════════════════════════════════════ -->
+<section id="beneficios" class="py-28" style="background: var(--navy-mid);">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 text-xs font-semibold tracking-widest uppercase"
+           style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2); color: var(--cyan);">
+        Benefícios
+      </div>
+      <h2 class="syne font-extrabold" style="font-size: clamp(1.8rem, 4vw, 3rem);">
+        Quem usa <span style="color:var(--cyan);">AquaIOT</span> não volta atrás
+      </h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="rounded-2xl p-7 card-hover reveal" style="background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.1);">
+        <div class="text-4xl mb-4">📱</div>
+        <h4 class="syne font-bold text-lg mb-2">Controle na palma da mão</h4>
+        <p class="text-sm leading-relaxed" style="color:#8899bb;">Acesse o status completo do seu sistema de água pelo celular, tablet ou computador, de qualquer lugar do mundo.</p>
+      </div>
+      <div class="rounded-2xl p-7 card-hover reveal" style="background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.1);">
+        <div class="text-4xl mb-4">⚡</div>
+        <h4 class="syne font-bold text-lg mb-2">Resposta imediata</h4>
+        <p class="text-sm leading-relaxed" style="color:#8899bb;">Tempo de resposta drasticamente reduzido para reclamações de condôminos. O síndico sabe antes que alguém reclame.</p>
+      </div>
+      <div class="rounded-2xl p-7 card-hover reveal" style="background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.1);">
+        <div class="text-4xl mb-4">💰</div>
+        <h4 class="syne font-bold text-lg mb-2">Redução de custos</h4>
+        <p class="text-sm leading-relaxed" style="color:#8899bb;">Menos chamadas emergenciais, menos desperdício de água, menos custos com manutenção corretiva cara.</p>
+      </div>
+      <div class="rounded-2xl p-7 card-hover reveal" style="background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.1);">
+        <div class="text-4xl mb-4">🛡️</div>
+        <h4 class="syne font-bold text-lg mb-2">Proteção das bombas</h4>
+        <p class="text-sm leading-relaxed" style="color:#8899bb;">Detecção de surtos elétricos e falhas antes que causem danos sérios. Prolonga a vida útil dos equipamentos.</p>
+      </div>
+      <div class="rounded-2xl p-7 card-hover reveal" style="background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.1);">
+        <div class="text-4xl mb-4">📊</div>
+        <h4 class="syne font-bold text-lg mb-2">Gestão inteligente</h4>
+        <p class="text-sm leading-relaxed" style="color:#8899bb;">Relatórios completos para apresentar em assembleias e tomar decisões baseadas em dados reais de consumo.</p>
+      </div>
+      <div class="rounded-2xl p-7 card-hover reveal" style="background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.1);">
+        <div class="text-4xl mb-4">🌱</div>
+        <h4 class="syne font-bold text-lg mb-2">Sustentabilidade</h4>
+        <p class="text-sm leading-relaxed" style="color:#8899bb;">Elimine transbordamentos e desperdícios. Contribua com a sustentabilidade e reduza a conta de água do condomínio.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     TESTIMONIALS
+═══════════════════════════════════════════════ -->
+<section class="py-28" style="background: var(--navy);">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 text-xs font-semibold tracking-widest uppercase"
+           style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2); color: var(--cyan);">
+        Depoimentos
+      </div>
+      <h2 class="syne font-extrabold" style="font-size: clamp(1.8rem, 4vw, 3rem);">
+        O que nossos clientes <span style="color:var(--cyan);">dizem</span>
+      </h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="rounded-2xl p-7 card-hover reveal-left" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);">
+        <div class="flex gap-1 mb-4">
+          <span style="color:#facc15;">★★★★★</span>
+        </div>
+        <p class="text-sm leading-relaxed mb-6" style="color:#c0ccdd;">
+          "Antes eu precisava subir no telhado para verificar o nível das caixas. Agora vejo tudo pelo celular. É uma transformação completa na gestão do condomínio."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center syne font-bold" style="background: linear-gradient(135deg,#00d4ff,#1a5cad);">M</div>
+          <div>
+            <p class="font-semibold text-sm">Marcos A.</p>
+            <p class="text-xs" style="color:#8899bb;">Síndico · Cond. Blue Garden</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl p-7 card-hover reveal" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.15);">
+        <div class="flex gap-1 mb-4">
+          <span style="color:#facc15;">★★★★★</span>
+        </div>
+        <p class="text-sm leading-relaxed mb-6" style="color:#c0ccdd;">
+          "Recebi o alerta de nível crítico às 2 da manhã e consegui acionar a solução antes que faltasse água para os moradores. Valeu cada centavo investido."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center syne font-bold" style="background: linear-gradient(135deg,#00d4ff,#1a5cad);">A</div>
+          <div>
+            <p class="font-semibold text-sm">Ana P.</p>
+            <p class="text-xs" style="color:#8899bb;">Administradora · Cond. Moriá</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl p-7 card-hover reveal-right" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);">
+        <div class="flex gap-1 mb-4">
+          <span style="color:#facc15;">★★★★★</span>
+        </div>
+        <p class="text-sm leading-relaxed mb-6" style="color:#c0ccdd;">
+          "A instalação foi rápida e a equipe muito profissional. O sistema detectou uma falha na bomba que teríamos descoberto só quando faltasse água. Excelente investimento."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center syne font-bold" style="background: linear-gradient(135deg,#00d4ff,#1a5cad);">R</div>
+          <div>
+            <p class="font-semibold text-sm">Roberto S.</p>
+            <p class="text-xs" style="color:#8899bb;">Zelador · Edifício Central Park</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     SOBRE A EMPRESA
+═══════════════════════════════════════════════ -->
+<section id="sobre" class="py-28 relative" style="background: var(--navy-mid);">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <!-- Left -->
+      <div class="reveal-left">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 text-xs font-semibold tracking-widest uppercase"
+             style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2); color: var(--cyan);">
+          Sobre a AquaIOT
+        </div>
+        <h2 class="syne font-extrabold mb-6" style="font-size: clamp(1.8rem, 4vw, 2.5rem);">
+          Inovação, Precisão<br>e <span style="color:var(--cyan);">Sustentabilidade</span>
+        </h2>
+        <p class="text-base leading-relaxed mb-6" style="color:#8899bb;">
+          A AquaIOT é uma empresa inovadora dedicada ao desenvolvimento de soluções tecnológicas que facilitam o controle de processos de monitoramento em condomínios, empreendimentos comerciais e industriais.
+        </p>
+        <p class="text-base leading-relaxed mb-8" style="color:#8899bb;">
+          Nosso objetivo é integrar novas tecnologias aos variados processos de monitoramento, incluindo reservatórios superiores e inferiores e suas bombas, permitindo a identificação rápida e econômica de eventuais falhas.
+        </p>
+        <!-- Team -->
+        <div class="flex items-center gap-6">
+          <div>
+            <p class="font-semibold">Reginaldo Prates</p>
+            <p class="text-sm" style="color:#8899bb;">Responsável Técnico</p>
+          </div>
+          <div class="w-px h-10" style="background: rgba(255,255,255,0.1);"></div>
+          <div>
+            <p class="font-semibold">Leandro Oliveira</p>
+            <p class="text-sm" style="color:#8899bb;">Responsável Técnico</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Stats -->
+      <div class="grid grid-cols-2 gap-5 reveal-right">
+        <div class="rounded-2xl p-6 text-center card-hover" style="background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.15);">
+          <div class="syne font-extrabold text-4xl mb-2" style="color:var(--cyan);">+80</div>
+          <p class="text-sm" style="color:#8899bb;">Condomínios atendidos em Santa Catarina</p>
+        </div>
+        <div class="rounded-2xl p-6 text-center card-hover" style="background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.15);">
+          <div class="syne font-extrabold text-4xl mb-2" style="color:var(--cyan);">24/7</div>
+          <p class="text-sm" style="color:#8899bb;">Monitoramento contínuo sem interrupções</p>
+        </div>
+        <div class="rounded-2xl p-6 text-center card-hover" style="background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.15);">
+          <div class="syne font-extrabold text-4xl mb-2" style="color:var(--cyan);">IOT</div>
+          <p class="text-sm" style="color:#8899bb;">Tecnologia de ponta em internet das coisas</p>
+        </div>
+        <div class="rounded-2xl p-6 text-center card-hover" style="background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.15);">
+          <div class="syne font-extrabold text-4xl mb-2" style="color:var(--cyan);">SC</div>
+          <p class="text-sm" style="color:#8899bb;">Empresa catarinense com suporte local</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     FAQ
+═══════════════════════════════════════════════ -->
+<section id="faq" class="py-28" style="background: var(--navy);">
+  <div class="max-w-3xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 text-xs font-semibold tracking-widest uppercase"
+           style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2); color: var(--cyan);">
+        FAQ
+      </div>
+      <h2 class="syne font-extrabold" style="font-size: clamp(1.8rem, 4vw, 3rem);">
+        Perguntas <span style="color:var(--cyan);">frequentes</span>
+      </h2>
+    </div>
+
+    <div class="space-y-3 reveal" id="faq-container">
+      <!-- FAQ Items -->
+      <div class="faq-item rounded-2xl overflow-hidden" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);">
+        <button class="faq-btn w-full text-left px-6 py-5 flex justify-between items-center" onclick="toggleFaq(this)">
+          <span class="font-semibold pr-4">A instalação causa muita obra no condomínio?</span>
+          <svg class="faq-icon w-5 h-5 flex-shrink-0 transition-transform" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </button>
+        <div class="faq-answer hidden px-6 pb-5">
+          <p class="text-sm leading-relaxed" style="color:#8899bb;">
+            Não. A instalação é mínimamente invasiva. Os sensores hidrostáticos são instalados nos reservatórios existentes e a adequação elétrica é feita com os cabos já disponíveis. Em média, a instalação leva algumas horas sem necessidade de obras.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item rounded-2xl overflow-hidden" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);">
+        <button class="faq-btn w-full text-left px-6 py-5 flex justify-between items-center" onclick="toggleFaq(this)">
+          <span class="font-semibold pr-4">O sistema funciona sem internet no local?</span>
+          <svg class="faq-icon w-5 h-5 flex-shrink-0 transition-transform" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </button>
+        <div class="faq-answer hidden px-6 pb-5">
+          <p class="text-sm leading-relaxed" style="color:#8899bb;">
+            O sistema utiliza conexão à internet para enviar dados e alertas em tempo real. Contudo, os controles locais das bombas continuam funcionando mesmo sem conexão. Recomendamos uma conexão WiFi estável no local da instalação.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item rounded-2xl overflow-hidden" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);">
+        <button class="faq-btn w-full text-left px-6 py-5 flex justify-between items-center" onclick="toggleFaq(this)">
+          <span class="font-semibold pr-4">Quantas pessoas podem acompanhar o sistema?</span>
+          <svg class="faq-icon w-5 h-5 flex-shrink-0 transition-transform" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </button>
+        <div class="faq-answer hidden px-6 pb-5">
+          <p class="text-sm leading-relaxed" style="color:#8899bb;">
+            Múltiplos usuários podem ser cadastrados na plataforma com diferentes níveis de acesso. Síndico, zelador e administradora podem monitorar simultaneamente sem custos adicionais por usuário.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item rounded-2xl overflow-hidden" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);">
+        <button class="faq-btn w-full text-left px-6 py-5 flex justify-between items-center" onclick="toggleFaq(this)">
+          <span class="font-semibold pr-4">Serve para condomínios de qualquer tamanho?</span>
+          <svg class="faq-icon w-5 h-5 flex-shrink-0 transition-transform" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </button>
+        <div class="faq-answer hidden px-6 pb-5">
+          <p class="text-sm leading-relaxed" style="color:#8899bb;">
+            Sim! Atendemos desde pequenos edifícios residenciais até grandes complexos empresariais e condomínios horizontais. O sistema é escalável — cada reservatório ou torre pode ter seu próprio kit conectado à mesma plataforma de gestão.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item rounded-2xl overflow-hidden" style="background: var(--navy-mid); border: 1px solid rgba(0,212,255,0.1);">
+        <button class="faq-btn w-full text-left px-6 py-5 flex justify-between items-center" onclick="toggleFaq(this)">
+          <span class="font-semibold pr-4">Como é o suporte técnico pós-instalação?</span>
+          <svg class="faq-icon w-5 h-5 flex-shrink-0 transition-transform" style="color:var(--cyan);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </button>
+        <div class="faq-answer hidden px-6 pb-5">
+          <p class="text-sm leading-relaxed" style="color:#8899bb;">
+            Oferecemos suporte técnico via WhatsApp e plataforma web. A mensalidade inclui manutenção da plataforma, atualizações e suporte remoto. Para problemas de hardware, nossa equipe atende presencialmente em Santa Catarina.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     CTA FINAL
+═══════════════════════════════════════════════ -->
+<section class="py-24 relative overflow-hidden" style="background: var(--navy-mid);">
+  <!-- Background orbs -->
+  <div class="absolute inset-0">
+    <div class="hero-orb w-96 h-96" style="background: rgba(0,212,255,0.1); top: -50px; right: -80px;"></div>
+    <div class="hero-orb w-64 h-64" style="background: rgba(26,92,173,0.15); bottom: -30px; left: -40px;"></div>
+  </div>
+  
+  <div class="max-w-4xl mx-auto px-6 text-center relative z-10 reveal">
+    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 text-xs font-semibold tracking-widest uppercase"
+         style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2); color: var(--cyan);">
+      Pronto para modernizar?
+    </div>
+    <h2 class="syne font-extrabold mb-6" style="font-size: clamp(2rem, 5vw, 3.5rem);">
+      Transforme a gestão de água<br>do seu condomínio <span style="color:var(--cyan);">hoje</span>
+    </h2>
+    <p class="text-lg mb-10 max-w-2xl mx-auto" style="color:#8899bb;">
+      Fale com nossos especialistas e receba um orçamento personalizado em menos de 24 horas. Proposta válida por 10 dias.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="https://wa.me/5548998624844?text=Olá! Quero saber mais sobre o sistema AquaIOT para meu condomínio"
+         target="_blank"
+         class="flex items-center justify-center gap-3 px-8 py-4 rounded-full font-bold text-base transition-all hover:scale-105"
+         style="background: linear-gradient(135deg,#00d4ff,#1a5cad); color:#fff; box-shadow: 0 8px 40px rgba(0,212,255,0.4);">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        (48) 99862-4844 · WhatsApp
+      </a>
+      <a href="mailto:comercial@aquaiot.com.br"
+         class="flex items-center justify-center gap-3 px-8 py-4 rounded-full font-bold text-base transition-all hover:bg-white/5"
+         style="border: 1px solid rgba(0,212,255,0.3); color: var(--cyan);">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        comercial@aquaiot.com.br
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════ -->
+<footer class="py-12" style="background: var(--navy); border-top: 1px solid rgba(0,212,255,0.1);">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid md:grid-cols-3 gap-10 mb-10">
+      <!-- Brand -->
+      <div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-8 h-8">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="20" cy="20" r="19" stroke="#00d4ff" stroke-width="1.5"/>
+              <path d="M20 8 C14 14 10 17 10 22 C10 28.6 14.5 33 20 33 C25.5 33 30 28.6 30 22 C30 17 26 14 20 8Z" fill="#1a5cad" stroke="#00d4ff" stroke-width="1"/>
+            </svg>
+          </div>
+          <span class="syne font-bold text-lg">AQUA<span style="color:var(--cyan);">IOT</span></span>
+        </div>
+        <p class="text-sm leading-relaxed" style="color:#8899bb;">
+          Inovação, Precisão e Sustentabilidade no monitoramento hídrico de condomínios e edificações inteligentes.
+        </p>
+      </div>
+
+      <!-- Links -->
+      <div>
+        <h5 class="syne font-bold mb-4" style="color:var(--cyan);">Navegação</h5>
+        <ul class="space-y-2 text-sm" style="color:#8899bb;">
+          <li><a href="#solucao" class="hover:text-white transition-colors">Nossa Solução</a></li>
+          <li><a href="#planos" class="hover:text-white transition-colors">Planos e Preços</a></li>
+          <li><a href="#beneficios" class="hover:text-white transition-colors">Benefícios</a></li>
+          <li><a href="#sobre" class="hover:text-white transition-colors">Sobre a AquaIOT</a></li>
+          <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h5 class="syne font-bold mb-4" style="color:var(--cyan);">Contato</h5>
+        <ul class="space-y-3 text-sm" style="color:#8899bb;">
+          <li class="flex items-center gap-2">
+            <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            <a href="https://wa.me/5548998624844" target="_blank" class="hover:text-white transition-colors">(48) 99862-4844</a>
+          </li>
+          <li class="flex items-center gap-2">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            <a href="mailto:comercial@aquaiot.com.br" class="hover:text-white transition-colors">comercial@aquaiot.com.br</a>
+          </li>
+          <li class="flex items-center gap-2">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Santa Catarina, Brasil
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-divider mb-6"></div>
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-xs" style="color:#8899bb;">
+      <p>© 2024 AquaIOT · Todos os direitos reservados</p>
+      <p>IOT · Condomínios Inteligentes · Telemetria de Água</p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════
+     WHATSAPP FLOATING BUTTON
+═══════════════════════════════════════════════ -->
+<a href="https://wa.me/5548998624844?text=Olá! Gostaria de saber mais sobre o sistema AquaIOT"
+   target="_blank"
+   class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center transition-all hover:scale-110"
+   style="background: #25D366; box-shadow: 0 4px 20px rgba(37,211,102,0.5);">
+  <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+  </svg>
+</a>
+
+
+<!-- ═══════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════ -->
+<script>
+  // ── NAVBAR SCROLL ──
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+  });
+
+  // ── SCROLL REVEAL ──
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        const delay = entry.target.dataset.delay || 0;
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, parseInt(delay));
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+    revealObserver.observe(el);
+  });
+
+  // ── FAQ TOGGLE ──
+  function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const icon = btn.querySelector('.faq-icon');
+    const isOpen = !answer.classList.contains('hidden');
+    
+    // Close all
+    document.querySelectorAll('.faq-answer').forEach(a => a.classList.add('hidden'));
+    document.querySelectorAll('.faq-icon').forEach(ic => ic.style.transform = 'rotate(0deg)');
+    
+    if (!isOpen) {
+      answer.classList.remove('hidden');
+      icon.style.transform = 'rotate(180deg)';
+    }
+  }
+
+  // ── SMOOTH SCROLL ──
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Node (landing / build Tailwind)
+node_modules/
+
+# Logs e ambiente
+*.log
+error_log
+**/error_log
+document_errors/
+
+# Credenciais
+.env
+*.env
+private/
+
+# AquaIOT v2 — repositório Git próprio (código real aqui; em public/ é symlink)
+public_html/aquaiot-v2/
+
+# Backup de .git antigo em public/ (se existir)
+public_html/public/.git.legacy-public-folder/

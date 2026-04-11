@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /wp-admin/
+
+# Ajuda o Google/Bing a descobrir todas as URLs importantes
+Sitemap: https://aquaiot.com.br/sitemap.xml
