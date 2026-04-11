@@ -47,6 +47,27 @@ test -d "$PUB/.git" && mv "$PUB/.git" "$PUB/.git.legacy-public-folder-$(date +%Y
 
 ---
 
+## Produção — raiz do site (`aquaiot.com.br`)
+
+Na máquina de produção existe **Git na raiz** do site (`aquaiot.com.br/`, branch `develop`), no mesmo espírito do homolog:
+
+- Versiona `deploy/`, `public_html/` (landing, stubs em `public/`, blog, etc.). O ficheiro **`public_html/public/aquaiot-v2`** fica no Git como **symlink** para `../aquaiot-v2`.
+- **Fora** deste repositório (`.gitignore`): `public_html/aquaiot-v2/` — aí está o **código real** do v2 com o seu próprio `.git` (em produção costuma ser branch **`main`**).
+
+Comandos:
+
+```bash
+cd /home/itconn13/web/aquaiot.com.br
+git status
+
+cd /home/itconn13/web/aquaiot.com.br/public_html/aquaiot-v2
+git status
+```
+
+Quando existir remoto para o site em produção: `git remote add origin …` na raiz e fazer push da `develop` (ou o fluxo que a equipa definir).
+
+---
+
 ## O que nunca fazer
 
 - `git commit` dentro de `public/` **se** voltar a existir um `.git` lá com a mesma confusão.

@@ -1,6 +1,6 @@
 # Produção — Nginx + Git (`aquaiot.com.br`)
 
-No teu servidor o modelo é:
+No teu servidor o modelo é (além disto, a **raiz** `aquaiot.com.br/` tem `.git` para o *site* — ver `deploy/GIT-LIMPEZA.md`):
 
 | Caminho | Função |
 |---------|--------|
