@@ -2,7 +2,7 @@
 
 **Conta:** @aqua.iot · **Page Facebook:** Aquaiot · **App Meta:** aquaiotv2  
 **Painel:** `admin.php` → aba **Instagram**  
-**Última revisão:** 2026-05-26
+**Última revisão:** 2026-05-28
 
 ---
 
@@ -20,15 +20,18 @@ Colaborador marketing: `admin_perfil_id = 1` (*Marketing — Instagram*).
 
 ## 2. Fluxo de um post (checklist)
 
-1. **+ Novo post** → preencher **Briefing / tema**
+1. **+ Novo post** → **Briefing / tema** (+ opcional: ideia pronta, público, tom, CTA)
 2. **Gerar sugestões com IA** → escolher variante → ajustar legenda (parágrafos + ✅ por linha)
-3. **Upload imagem** — preferir **JPEG ~1080 px, &lt; 1 MB**
-4. Rever **preview** (legenda + hashtags separadas)
-5. **Publicar agora** ou **Aprovar / agendar** (data/hora)
-6. Aguardar overlay **«A publicar…»** (até ~5 min)
+3. Escolher **Formato** (feed, carrossel ou Reels) e fazer **upload** da mídia
+4. Rever **pré-visualização** à direita (legenda + hashtags separadas)
+5. **Publicar agora** ou **Aprovar / agendar** (ou **Horário sugerido**)
+6. Aguardar overlay **«A publicar…»** (feed/carrossel ~5 min; **Reels** pode levar até ~10 min)
 7. Confirmar **Ver no Instagram ↗** na lista ou no editor
+8. Posts **publicados:** cartão **Métricas deste post** → **Atualizar** (ou aguardar cron de insights)
 
 **Estados:** Rascunho → Sugestões IA → Em revisão → Aprovado/Agendado → Publicado (ou Falha → **Tentar novamente**)
+
+**Excluir:** botão **Excluir post** só para rascunhos / não publicados (remove BD e ficheiros em `pub/ig/`). Posts **Publicados** não podem ser apagados pelo painel.
 
 ---
 
@@ -79,12 +82,38 @@ Log publicação: `logs/aquaiot_ig_publish.log` · insights: `logs/aquaiot_ig_in
 
 ---
 
-## 5. Imagens
+## 5. Mídia (feed, carrossel, Reels)
 
-- Pasta pública: `pub/ig/` (URL para a Meta)
-- Formatos: JPEG (melhor), PNG, WebP — máx. 8 MB
-- Proporção feed: **1:1** ou **4:5**
-- Evitar PNG &gt; 2 MB (processamento lento na Meta)
+Pasta pública: `pub/ig/` (URL HTTPS obrigatória para a Meta).
+
+| Formato | Upload | Notas |
+|---------|--------|--------|
+| **Feed** | 1 imagem JPEG/PNG/WebP, máx. 8 MB | Proporção **1:1** ou **4:5**; preferir JPEG ~1080 px, &lt; 1 MB |
+| **Carrossel** | 2 a 10 imagens (mesmos formatos) | Ordem = ordem de upload; mínimo 2 slides |
+| **Reels** | MP4 ou MOV, máx. 100 MB | **9:16**, 5–90 s; poll longo na Meta (`META_IG_REELS_POLL_SEC`, padrão 600 s) |
+
+Evitar PNG &gt; 2 MB no feed (processamento lento na Meta).
+
+Migrações (produção, uma vez cada):
+
+```bash
+php deploy/run_ig_insights_patch.php
+php deploy/run_ig_carousel_patch.php
+php deploy/run_ig_reels_patch.php
+php deploy/run_ig_briefing_campos_patch.php
+```
+
+Patches SQL em `deploy/sql/patches/ig-*.sql`.
+
+---
+
+## 5b. Métricas e relatório
+
+- Cartão **Desempenho (últimos 90 dias)** no topo da aba
+- Por post **publicado:** bloco **Métricas deste post** (alcance, views, saves, curtidas, comentários)
+- **↻ Atualizar métricas Meta** (conta) e **↻ Atualizar** (post individual)
+- **Relatório mensal** (nova aba HTML): `ig_relatorio_instagram.php?meses=1`
+- **Pauta IA (melhores posts)** e **Horário sugerido** usam histórico de insights
 
 ---
 
@@ -119,7 +148,8 @@ CTA (salvar / comentar)
 | `META_APP_ID` / `META_APP_SECRET` | App aquaiotv2 |
 | `META_FB_CONFIG_ID` | Login for Business (sem `email` na config) |
 | `META_OAUTH_MODE=facebook` | Fluxo via Page Facebook |
-| `META_IG_PUBLISH_POLL_SEC=300` | Timeout processamento imagem (opcional) |
+| `META_IG_PUBLISH_POLL_SEC=300` | Timeout processamento imagem feed (opcional) |
+| `META_IG_REELS_POLL_SEC=600` | Timeout processamento vídeo Reels (opcional) |
 | `CLAUDE_API_KEY` | Sugestões de legenda |
 
 Redirect OAuth: `https://aquaiot.com.br/aquaiot-v2/api/?action=ig_oauth_callback`
@@ -140,14 +170,15 @@ Redirect OAuth: `https://aquaiot.com.br/aquaiot-v2/api/?action=ig_oauth_callback
 
 1. **Intro (10 s):** «AquaIOT — módulo Instagram Marketing no painel admin. Publicação só após aprovação humana.»
 2. **Login admin (15 s):** Entrar no painel → aba Instagram → mostrar conta **Conectada @aqua.iot**.
-3. **Criar conteúdo (45 s):** Novo post → briefing → **Gerar sugestões IA** → escolher legenda → upload imagem → preview.
-4. **Aprovação (20 s):** Clicar **Publicar agora** (ou Aprovar) → overlay «A publicar…».
-5. **Resultado (30 s):** Post **Publicado** → **Ver no Instagram ↗** → abrir post no feed @aqua.iot.
-6. **Encerramento (10 s):** «Conteúdo publicado via Instagram Graph API com permissão instagram_content_publish.»
+3. **Criar conteúdo (45 s):** Novo post → briefing → **Gerar sugestões IA** → escolher legenda → formato feed → upload imagem → pré-visualização.
+4. **Aprovação (20 s):** **Publicar agora** → overlay «A publicar…».
+5. **Resultado (30 s):** **Publicado** → **Ver no Instagram ↗** → post no @aqua.iot.
+6. **Opcional (15 s):** Métricas do post + **Relatório mensal** (se `instagram_manage_insights` aprovado).
+7. **Encerramento (10 s):** «Publicação via Instagram Graph API (`instagram_content_publish`); insights com `instagram_manage_insights`.»
 
 ### Texto para App Review (inglês, adaptar)
 
-> AquaIOT is a B2B platform for condominium water management. The Instagram module lets authorized staff create draft posts with AI-assisted captions, review content, and publish to our business Instagram account (@aqua.iot) after human approval. We use instagram_content_publish to publish feed images only. No automated posting without approval.
+> AquaIOT is a B2B platform for condominium water management. The Instagram module lets authorized staff create draft posts with AI-assisted captions, review content, and publish to our business Instagram account (@aqua.iot) after human approval. We use instagram_content_publish for feed images, carousels, and Reels, and instagram_manage_insights to display performance metrics in our admin panel. No automated posting without approval.
 
 Após aprovação: app → **Live** → **Reconectar Meta** no AquaIOT.
 
@@ -162,6 +193,9 @@ Após aprovação: app → **Live** → **Reconectar Meta** no AquaIOT.
 | (#10) instagram_content_publish | Token sem permissão | Reconectar; tester/admin do app |
 | Timeout imagem | PNG grande / Meta lenta | JPEG &lt; 1 MB; **Tentar novamente** |
 | Post não editável | Já aprovado/falha | Usar **Tentar novamente**, não Publicar de novo |
+| Reels demora muito | Meta processa vídeo | Aguardar até 10 min; não fechar a página |
+| Métricas zeradas | Sem `instagram_manage_insights` | App Review + Configuration + **Reconectar Meta** |
+| Cards métricas empilhados | Cache CSS antigo | Ctrl+F5 (assets admin v76+) |
 | Token expira | OAuth longo prazo | **Reconectar Meta** |
 
 ---
@@ -170,6 +204,7 @@ Após aprovação: app → **Live** → **Reconectar Meta** no AquaIOT.
 
 - Viabilidade e backlog: `deploy/pendente/INSTAGRAM-POSTAGEM-AUTOMATICA.md`
 - Crescimento, visibilidade e IA: `deploy/INSTAGRAM-CRESCIMENTO-VISIBILIDADE-IA.md`
-- Migração BD: `php deploy/run_instagram_postagem_migration.php`
-- Patch permalink: `deploy/sql/patches/ig-post-permalink-2026.sql`
-- Cron: `public_html/aquaiot-v2/cron_ig_publish.php`
+- Migração BD inicial: `php deploy/run_instagram_postagem_migration.php`
+- Patches: `deploy/sql/patches/ig-post-insights-2026.sql`, `ig-carousel-2026.sql`, `ig-reels-video-2026.sql`, `ig-briefing-campos-2026.sql`
+- Crons: `cron_ig_publish.php`, `cron_ig_insights.php`
+- API exclusão: `ig_post_excluir`

@@ -5,7 +5,7 @@
 **Documentos relacionados:**  
 - Operacional: `deploy/concluido/INSTAGRAM-POSTAGEM-GUIA.md`  
 - Técnico / backlog: `deploy/pendente/INSTAGRAM-POSTAGEM-AUTOMATICA.md`  
-**Última revisão:** 2026-05-28
+**Última revisão:** 2026-05-28 (atualizado pós Reels, insights, carrossel e UI do editor)
 
 ---
 
@@ -13,11 +13,11 @@
 
 | Pergunta | Resposta |
 |----------|----------|
-| O AquaIOT já publica no Instagram? | **Sim** — feed com 1 imagem, aprovação humana, agendamento via cron, legendas com **Claude** (`InstagramContentGenerator`). |
+| O AquaIOT já publica no Instagram? | **Sim** — **feed**, **carrossel** (2–10 imagens), **Reels** (MP4), aprovação humana, agendamento via cron, legendas com **Claude** (`InstagramContentGenerator`). |
 | Publicar mais = mais seguidores? | **Parcialmente.** Consistência e qualidade importam; seguidores B2B vêm sobretudo de **prova social**, parcerias e tráfego qualificado (site, WhatsApp, eventos). |
-| A IA aumenta visibilidade sozinha? | **Não magicamente.** A IA acelera **texto e variações**; alcance depende de **conteúdo, formato, horário, interação** e (futuro) **métricas** para iterar. |
-| Maior lacuna hoje no produto | **Sem insights** (alcance, impressões, saves) no painel — decisões são “no olho” no app Instagram. |
-| Prioridade recomendada | (1) Ritmo editorial fixo → (2) Conteúdo “salvável” → (3) Reels leves → (4) App Review Meta **Live** → (5) Fase 2: métricas + IA orientada a dados. |
+| A IA aumenta visibilidade sozinha? | **Não magicamente.** A IA acelera **texto e variações**; alcance depende de **conteúdo, formato, horário, interação** e **métricas no painel** para iterar. |
+| Maior lacuna hoje no produto | **App Meta em modo Live** (escala) + **Stories/DM** fora do painel; hashtags sem rotação automática (IG-IA-03). |
+| Prioridade recomendada | (1) App Review **Live** → (2) Ritmo editorial 2–3×/semana → (3) Reels + carrosséis educativos → (4) Iterar com **insights** e **pauta IA** → (5) Backlog: hashtags, hooks, alt text. |
 
 ---
 
@@ -27,21 +27,27 @@
 
 ```mermaid
 flowchart LR
-  A[Briefing] --> B[IA: 3 legendas]
-  B --> C[Escolha + edição]
-  C --> D[Upload imagem]
+  A[Briefing + tom/CTA] --> B[IA: 3 legendas]
+  B --> C[Escolha + edição + score]
+  C --> D[Upload mídia]
   D --> E[Aprovação humana]
   E --> F{Agendar ou agora}
   F --> G[Cron / API Meta]
-  G --> H[@aqua.iot feed]
+  G --> H[@aqua.iot]
+  D --> D1[Feed 1 img]
+  D --> D2[Carrossel 2-10]
+  D --> D3[Reels MP4]
 ```
 
 | Componente | Função |
 |------------|--------|
-| `InstagramContentGenerator` | 3 variações: gancho, benefícios com ✅, CTA, 8–12 hashtags separadas |
-| `IgPostService` + `MetaGraphClient` | Publicação Graph API (container → poll → publish) |
+| `InstagramContentGenerator` | 3 variações: gancho, benefícios com ✅, CTA, 8–12 hashtags; briefing público/tom/CTA |
+| `IgPostService` + `MetaGraphClient` | Feed, carrossel (`CAROUSEL`), Reels (`REELS` + poll longo) |
+| `IgPostMedia` | Slides do carrossel (`ig_post_media`) |
+| `IgInsightsService` + `cron_ig_insights.php` | Alcance, views, saves, curtidas, comentários por post |
+| `IgInsightsAdvisor` | Horário sugerido, pauta IA por métricas, relatório mensal |
 | `cron_ig_publish.php` | Posts com `publish_at <= agora` (ideal: a cada 2 min) |
-| `ig_posts`, `ig_post_sugestoes`, `ig_post_log` | Rascunho, histórico, debug |
+| `ig_posts`, `ig_post_sugestoes`, `ig_post_log` | Rascunho, histórico, debug; **exclusão** de não publicados |
 | Perfil **Marketing — Instagram** | Colaborador sem acesso total ao admin |
 
 ### 2.2 O que a IA já otimiza
@@ -51,19 +57,25 @@ flowchart LR
 - **Tom B2B** pré-definido: água, IoT, condomínios, AquaIOT.
 - **3 variantes** — permite escolher a que soa mais natural (A/B manual).
 
-### 2.3 O que ainda NÃO existe (impacto em crescimento)
+### 2.3 Implementado vs. pendente (produto)
 
-| Recurso | Impacto na visibilidade |
-|---------|-------------------------|
-| Insights (alcance, impressões, saves, perfil) | Impossível saber o que repetir ou cortar |
-| Reels / vídeo curto | Menor descoberta orgânica (Reels ainda puxam alcance em 2025–2026) |
-| Carrossel (educativo) | Menor tempo de permanência no post |
-| Sugestão de **melhor horário** | Agendamento “no feeling” |
-| Análise de **hashtags** (volume/competição) | Tags genéricas ou saturadas |
-| Resposta automática a comentários/DM | Perde conversas quentes |
-| Cross-post LinkedIn / blog | Menos tráfego de volta ao perfil |
+| Recurso | Estado no painel |
+|---------|------------------|
+| Insights por post (alcance, views, saves, etc.) | ✅ Cartão **Desempenho** + métricas no editor + cron |
+| Carrossel 2–10 imagens | ✅ Formato **Carrossel** + `ig_post_media` |
+| Reels (MP4/MOV) | ✅ Formato **Reels** + upload vídeo + poll até ~10 min |
+| Horário sugerido (histórico) | ✅ Botão no editor |
+| Pauta IA por melhores posts | ✅ Botão no cartão Desempenho |
+| Relatório mensal HTML | ✅ Link **Relatório mensal** |
+| Score de legenda + exclusão rascunhos | ✅ |
+| Banco de hashtags + rotação | ❌ IG-IA-03 |
+| Variações só do hook (1ª linha) | ❌ IG-IA-09 |
+| Alt text automático | ❌ IG-IA-10 |
+| Análise de imagem (Vision) | ❌ IG-IA-11 |
+| Stories / resposta automática DM | ❌ fora do MVP |
+| Cross-post LinkedIn / blog | ❌ manual |
 
-> **Nota Meta:** App **aquaiotv2** em Development limita quem pode usar a API; modo **Live** (App Review) é pré-requisito para operação estável em escala.
+> **Nota Meta:** App **aquaiotv3** / **aquaiotv2** em **Development** limita quem usa a API; modo **Live** (App Review) é pré-requisito para operação estável em escala. Insights exigem `instagram_manage_insights` na **Configuration** OAuth + reconectar (ver guia operacional).
 
 ---
 
@@ -97,10 +109,10 @@ Distribuir **~70% educação / prova**, **~20% produto**, **~10% humano/marca**.
 
 ### 4.1 Formatos por prioridade
 
-1. **Carrossel educativo** (5–7 slides) — *hoje: só 1 imagem no MVP; montar no Canva/Figma e publicar a 1.ª slide ou aguardar fase carrossel.*  
-2. **Reels 15–45 s** — dica rápida, legendas grandes, hook nos 3 primeiros segundos — *fase 2 API.*  
-3. **Feed 4:5** — arte com texto legível no mobile (1080×1350).  
-4. **Stories** — enquetes (“Você sabe quanto sua unidade consumiu?”), link sticker quando possível.
+1. **Carrossel educativo** (5–7 slides) — no painel: **Formato → Carrossel**, upload de 2–10 JPEG/PNG/WebP.  
+2. **Reels 15–45 s** — no painel: **Formato → Reels**, MP4 9:16, 5–90 s, máx. 100 MB; processamento Meta pode levar vários minutos.  
+3. **Feed 1 imagem** — 1:1 ou 4:5 (1080×1350 recomendado).  
+4. **Stories** — ainda manual no app Instagram (enquetes, link sticker).
 
 ### 4.2 Calendário sugerido (mínimo viável)
 
@@ -119,7 +131,7 @@ Testar e fixar 2 janelas por 4 semanas:
 - **Terça e quinta:** 8h–9h30 ou 12h–13h (antes do almoço / início do expediente).  
 - **Evitar:** madrugada e domingo à noite.
 
-No painel AquaIOT: usar **Aprovar / agendar** com esses horários; cron publica no instante.
+No painel AquaIOT: **Horário sugerido** (dados dos posts publicados) ou **Aprovar / agendar** manual; cron publica no instante.
 
 ---
 
@@ -226,17 +238,19 @@ Prioridade sugerida para desenvolvimento:
 |----|----------------|-----------|
 | **IG-IA-01** | Campo **tom / público / CTA** no formulário (passa ao generator) | ✅ Implementado (2026-05-28) — painel + `InstagramContentGenerator` |
 | **IG-IA-02** | **Score de legenda** (comprimento gancho, # de ✅, CTA presente) | ✅ Implementado — `ig_post_avaliar_legenda` + alerta ao aprovar/publicar |
-| **IG-IA-03** | Banco de **hashtags** aprovadas + rotação semanal | Menos repetição; teste A/B manual |
+| **IG-IA-03** | Banco de **hashtags** aprovadas + rotação semanal | Pendente |
 | **IG-IA-04** | Integração **Instagram Insights API** | ✅ Implementado (2026-05-28) — `IgInsightsService`, cron, painel |
 | **IG-IA-05** | **Sugestão de horário** com base em histórico de publicações | ✅ `ig_insights_sugerir_horario` + botão no editor |
 | **IG-IA-06** | **Pauta IA por métricas** | ✅ `ig_ia_pauta_metricas` + botão no cartão Desempenho |
 | **IG-IA-07** | **Carrossel** (2–10 imagens) | ✅ `ig_post_media`, publicação Meta CAROUSEL |
 | **IG-IA-08** | **Relatório mensal HTML** | ✅ `ig_relatorio_instagram.php` |
-| **IG-IA-06** | **Variações de hook** (só 1ª linha, 5 opções) | Otimizar retenção sem reescrever post inteiro |
-| **IG-IA-07** | **Alt text** automático (acessibilidade + SEO interno IG) | Alcance e inclusão |
-| **IG-IA-08** | Análise de imagem (Claude Vision): “texto legível?”, “logo visível?” | Menos posts fracos visualmente |
+| **IG-IA-09** | **Reels** (upload vídeo + API) | ✅ `ig_post_upload_video`, `createReelsContainer` |
+| **IG-IA-10** | **Exclusão** de posts não publicados | ✅ `ig_post_excluir` |
+| **IG-IA-11** | **Variações de hook** (só 1ª linha, 5 opções) | Pendente |
+| **IG-IA-12** | **Alt text** automático | Pendente |
+| **IG-IA-13** | Análise de imagem (Claude Vision) | Pendente |
 
-*IG-IA-04 exige permissões `instagram_business_manage_insights` + App Review.*
+*Insights (IG-IA-04) exigem `instagram_manage_insights` na Configuration Meta + App Review; não colocar o scope na URL OAuth antes da permissão existir no app.*
 
 ### 7.4 IA fora do AquaIOT (ferramentas complementares)
 
@@ -266,7 +280,7 @@ Prioridade sugerida para desenvolvimento:
 - [ ] App Review Meta → modo **Live** (screencast: `INSTAGRAM-POSTAGEM-GUIA.md` §8).  
 - [ ] Bio + destaques + link UTM.  
 - [ ] Calendário 2×/semana; todos os posts via painel + IA.  
-- [ ] Planilha de métricas manual.  
+- [ ] Usar cartão **Desempenho** no painel (ou planilha como backup).  
 - [ ] Resposta a 100% dos comentários em 24 h.
 
 ### Fase 2 — Tração (semanas 5–8)
@@ -278,8 +292,8 @@ Prioridade sugerida para desenvolvimento:
 
 ### Fase 3 — Escala (semanas 9–12)
 
-- [ ] Avaliar primeiros **Reels** (API ou publicação manual enquanto fase 2).  
-- [ ] Priorizar no backlog: **Insights no painel** (IG-IA-04).  
+- [ ] Publicar **Reels** e **carrosséis** pelo painel (1 de cada formato por semana).  
+- [ ] Revisar **Relatório mensal** + **Pauta IA (melhores posts)**.  
 - [ ] Revisar hashtags: remover as com alcance zero há 8 semanas.  
 - [ ] Meta: +20% alcance médio vs. fase 1.
 
