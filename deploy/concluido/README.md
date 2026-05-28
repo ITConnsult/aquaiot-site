@@ -9,3 +9,4 @@ Ligações externas devem usar o caminho completo, por exemplo: `deploy/concluid
 | Documento | Conteúdo |
 |-----------|----------|
 | `INSTAGRAM-POSTAGEM-GUIA.md` | Operação Instagram Marketing + roteiro App Review Meta |
+| `../INSTAGRAM-CRESCIMENTO-VISIBILIDADE-IA.md` | Crescimento, alcance, conteúdo B2B e uso de IA (@aqua.iot) |

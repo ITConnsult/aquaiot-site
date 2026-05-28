@@ -166,6 +166,7 @@ Exemplos frequentes:
 | Proposta comercial IA (MVP) | `deploy/pendente/PROPOSTA-COMERCIAL-IA.md` |
 | OpenClaw (gateway agentes / canais) | `deploy/pendente/OPENCLAW-INTEGRACAO.md` |
 | Instagram — guia operacional | `deploy/concluido/INSTAGRAM-POSTAGEM-GUIA.md` |
+| Instagram — crescimento e IA | `deploy/INSTAGRAM-CRESCIMENTO-VISIBILIDADE-IA.md` |
 | Instagram — MVP / backlog | `deploy/pendente/INSTAGRAM-POSTAGEM-AUTOMATICA.md` |
 | README da landing e app | `public_html/README.md` |
 

@@ -52,7 +52,30 @@ Posts **agendados** saem quando `publish_at <= agora`, processados pelo cron:
 */2 * * * * php .../aquaiot-v2/cron_ig_publish.php >> .../logs/aquaiot_ig_publish.log 2>&1
 ```
 
-Log: `logs/aquaiot_ig_publish.log`
+**Insights** (alcance, views, saves) — sincronização horária:
+
+```bash
+15 * * * * php .../aquaiot-v2/cron_ig_insights.php >> .../logs/aquaiot_ig_insights.log 2>&1
+```
+
+Migração: `php deploy/run_ig_insights_patch.php`  
+Permissão OAuth: **`instagram_manage_insights`** (obrigatória para alcance/saves).
+
+**Se aparecer «0 ok, 2 falha(s)» ou erro (#10):** o token não tem insights.
+
+**Não** coloque `instagram_manage_insights` em `META_OAUTH_SCOPES` no `.env` antes da permissão existir no app — o login Meta mostra *Invalid Scopes*.
+
+Ordem correta:
+
+1. Meta for Developers → app (`META_APP_ID`) → **Use cases** / **Permissions** → adicionar **`instagram_manage_insights`** ao app (pode exigir App Review).
+2. **Facebook Login for Business** → **Configurations** → config `META_FB_CONFIG_ID` → incluir **`instagram_manage_insights`** nas permissões da config → **Save**.
+3. AquaIOT → **Reconectar Meta** (o OAuth usa só a Configuration, não scope na URL).
+
+O painel mostra aviso amarelo se o token ainda não tiver `instagram_manage_insights`.
+
+Painel: cartão **Desempenho** + métricas por post → **Atualizar métricas Meta**.
+
+Log publicação: `logs/aquaiot_ig_publish.log` · insights: `logs/aquaiot_ig_insights.log`
 
 ---
 
@@ -66,6 +89,8 @@ Log: `logs/aquaiot_ig_publish.log`
 ---
 
 ## 6. Legendas (IA)
+
+**Campos no editor (desde 2026-05-28):** ideia pronta (biblioteca), **público**, **tom**, **CTA** — enviados à IA ao gerar sugestões. **Qualidade da legenda** (0–100) atualiza ao editar; abaixo de 55 pontos o painel pede confirmação ao aprovar/publicar.
 
 Estrutura recomendada:
 
@@ -144,6 +169,7 @@ Após aprovação: app → **Live** → **Reconectar Meta** no AquaIOT.
 ## 10. Referências técnicas
 
 - Viabilidade e backlog: `deploy/pendente/INSTAGRAM-POSTAGEM-AUTOMATICA.md`
+- Crescimento, visibilidade e IA: `deploy/INSTAGRAM-CRESCIMENTO-VISIBILIDADE-IA.md`
 - Migração BD: `php deploy/run_instagram_postagem_migration.php`
 - Patch permalink: `deploy/sql/patches/ig-post-permalink-2026.sql`
 - Cron: `public_html/aquaiot-v2/cron_ig_publish.php`
