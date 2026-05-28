@@ -7,7 +7,7 @@
 // ── INFORMAÇÕES DA EMPRESA ──────────────────────────────────────────────────
 define('SITE_NAME',        'AquaIOT');
 define('SITE_TAGLINE',     'Telemetria de Água para Condomínios Inteligentes');
-define('SITE_DESCRIPTION', 'Monitore níveis de reservatórios e bombas em tempo real. Análise IA de faturas detecta cobranças incorretas. Controle total na palma da mão do síndico.');
+define('SITE_DESCRIPTION', 'Monitore reservatórios e bombas em tempo real. Individualização de consumo por apartamento com app. Análise IA de faturas. Controle total na palma da mão do síndico.');
 define('SITE_URL',         'https://aquaiot.com.br');
 
 // ── URL PÚBLICA (SEO / Open Graph) ─────────────────────────────────────────
@@ -17,7 +17,7 @@ define('SITE_URL_PUBLIC',  '');
 // ── ANALYTICS (preencha IDs; vazio '' desativa o trecho correspondente) ─────
 /** No GTM: Admin → Privacidade do container → ativar “Modo de consentimento” e vincular tipos às tags (GA4, Ads, etc.). */
 define('GTM_CONTAINER_ID',   'GTM-MJ3LF5N5');
-/** GA4 direto no site. Use '' se o GA4 já estiver só no GTM (evita page_view duplicado). */
+/** GA4 direto no site. Com GTM ativo, o index ignora este ID (evita gtag.js duplicado / TBT). Use '' se o GA4 estiver só no GTM. */
 define('GA4_MEASUREMENT_ID', 'G-3LYEMSBN0Z');
 /** Meta (Facebook) Pixel — só o ID numérico, ex.: 1234567890123456 */
 define('META_PIXEL_ID',      '');
@@ -43,7 +43,7 @@ define('TEAM', serialize([
 define('STATS', serialize([
     ['value' => '+80',   'label' => "Condomínios\nmonitorados"],
     ['value' => '24/7',  'label' => "Monitoramento\ncontinuo"],
-    ['value' => '6 dias', 'label' => "Instalação\nmédia"],
+    ['value' => 'Local', 'label' => "Suporte\nespecializado"],
 ]));
 
 // ── CLIENTES TICKER ─────────────────────────────────────────────────────────
@@ -59,6 +59,12 @@ define('TICKER_CLIENTS', serialize([
 
 // ── FEATURES ────────────────────────────────────────────────────────────────
 define('FEATURES', serialize([
+    [
+        'icon'  => 'trending-up',
+        'badge' => 'NOVO',
+        'title' => 'Individualização por Unidade',
+        'desc'  => 'Medição de água fria/quente em cada apartamento, rateio justo da fatura e consumo em tempo real no aplicativo AquaIOT.',
+    ],
     [
         'icon'  => 'chart-bar',
         'title' => 'Nível dos Reservatórios',
@@ -132,7 +138,34 @@ define('FEATURES', serialize([
 
 // ── PLANOS ───────────────────────────────────────────────────────────────────
 define('PLANS', serialize([
-    // Ordem de exibição: Médio (esq) · Nível (centro/destaque) · Completo (dir)
+    // Ordem: Individualização · Médio · Nível (destaque) · Completo
+    [
+        'badge'      => 'Novo serviço',
+        'name'       => 'Individualização',
+        'desc'       => 'Consumo por apartamento + app em tempo real',
+        'price'      => 'Sob consulta',
+        'price_unit' => '/ unidade',
+        'note'       => 'Projeto por torres e quantidade de apartamentos',
+        'offer'      => '',
+        'featured'   => false,
+        'champion'   => false,
+        'is_new'     => true,
+        'items_ok'   => [
+            'Medidor de água fria em cada unidade',
+            'Gateway e leitura remota na área comum',
+            'Consumo por apartamento em tempo real no app',
+            'Rateio proporcional da fatura do condomínio',
+            'Alertas de consumo atípico por unidade',
+            'Relatórios para assembleia e administradora',
+            'Plataforma AquaIOT (histórico e nuvem)',
+        ],
+        'items_no'   => [
+            'Monitoramento de reservatórios e bombas',
+            'Controle e proteção das bombas',
+            'Análise IA de faturas do hidrômetro geral',
+        ],
+        'wa_msg'     => urlencode('Olá! Tenho interesse na individualização de consumo de água com monitoramento em tempo real para meu condomínio.'),
+    ],
     [
         'badge'      => 'Intermediário',
         'name'       => 'KIT Médio',
@@ -155,6 +188,7 @@ define('PLANS', serialize([
             'Consumo aproximado de água',
         ],
         'items_no'   => [
+            'Individualização de consumo por unidade',
             'Consumo em tempo real',
             'Detecção automática de vazamento',
             'Análise IA de faturas',
@@ -178,6 +212,7 @@ define('PLANS', serialize([
             'Alertas por app',
         ],
         'items_no'   => [
+            'Individualização de consumo por unidade',
             'Controle e proteção das bombas',
             'Revezamento automático de bombas',
             'Consumo em tempo real',
@@ -211,8 +246,11 @@ define('PLANS', serialize([
             'Detecção de Falta d\'Água da Rede (Novo)',
             'Análise IA de faturas',
             'Diagnóstico Inteligente de Consumo (IA)',
+            'Individualização de consumo por unidade (medidores por apartamento)',
         ],
-        'items_no'   => [],
+        'items_no'   => [
+            
+        ],
         'wa_msg'     => urlencode('Olá! Tenho interesse no plano Completo da AquaIOT.'),
     ],
 ]));
@@ -244,6 +282,10 @@ define('TESTIMONIALS', serialize([
 
 // ── FAQ ──────────────────────────────────────────────────────────────────────
 define('FAQ_ITEMS', serialize([
+    [
+        'q' => 'O que é individualização de consumo de água na AquaIOT?',
+        'a' => 'É a medição do consumo de água fria em cada unidade do condomínio, com leitura remota integrada à plataforma e ao aplicativo. Mesmo quando existe apenas um hidrômetro junto à concessionária, o condomínio passa a ratear a fatura com base no volume real de cada apartamento, com histórico, alertas e relatórios para assembleia. O projeto inclui dimensionamento, instalação dos medidores, gateway de concentração e monitoramento mensal na nuvem.',
+    ],
     [
         'q' => 'A instalação causa muita obra no condomínio?',
         'a' => 'Não. A instalação é minimamente invasiva. Os sensores hidrostáticos são instalados nos reservatórios existentes e a adequação elétrica é feita com os cabos já disponíveis. Em média, a instalação leva algumas horas sem necessidade de obras.',
@@ -300,6 +342,7 @@ define('FAQ_ITEMS', serialize([
 
 // ── BENEFÍCIOS ────────────────────────────────────────────────────────────────
 define('BENEFITS', serialize([
+    ['emoji' => '🏠', 'title' => 'Consumo justo por apartamento', 'desc' => 'Individualização com medidores por unidade e leitura em tempo real no app — rateio transparente e menos conflito em assembleia.'],
     ['emoji' => '📱', 'title' => 'Controle na palma da mão',       'desc' => 'Instale o app AquaIOT direto no celular (PWA). Acesse o status completo do seu sistema de água de qualquer lugar, com ou sem internet.'],
     ['emoji' => '💧', 'title' => 'Detecção de vazamento 24/7',     'desc' => 'O sistema monitora o consumo noturno e diário automaticamente. Se detectar fluxo anormal — mesmo às 3h da manhã — você recebe um alerta imediato.'],
     ['emoji' => '💰', 'title' => 'Economia comprovada',             'desc' => 'Menos chamadas emergenciais, zero desperdício por transbordamento, fatura correta e manutenção planejada. ROI já no primeiro mês.'],
@@ -307,3 +350,27 @@ define('BENEFITS', serialize([
     ['emoji' => '📊', 'title' => 'Decisões baseadas em dados',     'desc' => 'Dashboards em tempo real, histórico completo e análise IA. Apresente dados concretos em assembleias — sem achismos.'],
     ['emoji' => '🤖', 'title' => 'Análise com Inteligência Artificial', 'desc' => 'IA extrai a tarifa por m³ da fatura, compara com os dados reais do sensor, detecta cobranças incorretas e sugere ações concretas de economia.'],
 ]));
+
+// ── .env opcional (raiz do domínio e public_html/private) — SMTP do formulário de contato ──
+foreach ([dirname(__DIR__) . '/private/.env', __DIR__ . '/private/.env'] as $__envFile) {
+    if (!@is_readable($__envFile)) {
+        continue;
+    }
+    foreach (file($__envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $__ln) {
+        $__ln = trim($__ln);
+        if ($__ln === '' || $__ln[0] === '#' || !str_contains($__ln, '=')) {
+            continue;
+        }
+        [$__k, $__v] = explode('=', $__ln, 2);
+        $_ENV[trim($__k)] = trim($__v);
+    }
+}
+
+define('SITE_SMTP_HOST', (string) ($_ENV['SMTP_HOST'] ?? ''));
+define('SITE_SMTP_PORT', (int) ($_ENV['SMTP_PORT'] ?? 587));
+define('SITE_SMTP_USER', (string) ($_ENV['SMTP_USER'] ?? ''));
+define('SITE_SMTP_PASS', (string) ($_ENV['SMTP_PASS'] ?? ''));
+define('SITE_SMTP_SECURE', (string) ($_ENV['SMTP_SECURE'] ?? 'tls'));
+define('SITE_MAIL_FROM', (string) ($_ENV['MAIL_FROM'] ?? 'noreply@aquaiot.com.br'));
+define('SITE_MAIL_FROM_NAME', (string) ($_ENV['MAIL_FROM_NAME'] ?? SITE_NAME));
+define('AQUAIOT_V2_VENDOR_AUTOLOAD', __DIR__ . '/public/aquaiot-v2/vendor/autoload.php');

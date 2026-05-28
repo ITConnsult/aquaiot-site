@@ -14,7 +14,13 @@
  * ]
  */
 
-$SITE_URL  = 'https://aquaiot.com.br';
+require_once dirname(__DIR__, 3) . '/config.php';
+require_once dirname(__DIR__, 3) . '/includes/site_base_url.php';
+
+aquaiot_send_staging_seo_headers();
+
+$SITE_URL  = aquaiot_site_canonical_base_url();
+$seo_robots = aquaiot_seo_robots_content();
 $WA_NUMBER = '5548998624844';
 $WA_MSG    = urlencode('Olá! Quero saber mais sobre o AquaIOT para meu condomínio.');
 $canonical = $SITE_URL . '/blog/' . $meta['slug'] . '/';
@@ -27,7 +33,7 @@ $og_image  = $SITE_URL . '/image/og.php?slug=' . urlencode($meta['slug']);
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= htmlspecialchars($meta['title']) ?> | Blog AquaIOT</title>
 <meta name="description" content="<?= htmlspecialchars($meta['description']) ?>">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="<?= htmlspecialchars($seo_robots, ENT_QUOTES, 'UTF-8') ?>">
 <link rel="canonical" href="<?= $canonical ?>">
 
 <!-- Open Graph -->

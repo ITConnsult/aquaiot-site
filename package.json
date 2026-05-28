@@ -1,0 +1,13 @@
+{
+  "name": "aquaiot-site",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./public_html/assets/css/tailwind-input.css -o ./public_html/assets/css/tailwind.min.css --minify && mkdir -p ./public_html/public/assets/css && cp -f ./public_html/assets/css/tailwind.min.css ./public_html/public/assets/css/tailwind.min.css",
+    "build:js": "esbuild ./public_html/js/landing.js --minify --legal-comments=none --outfile=./public_html/js/landing.min.js && mkdir -p ./public_html/public/js && cp -f ./public_html/js/landing.min.js ./public_html/public/js/landing.min.js && cp -f ./public_html/js/landing.js ./public_html/public/js/landing.js",
+    "build": "npm run build:css && npm run build:js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^3.4.17"
+  }
+}

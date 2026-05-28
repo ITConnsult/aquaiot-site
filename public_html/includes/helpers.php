@@ -14,6 +14,22 @@ function tailwind_stylesheet_href(): string {
     return '/assets/css/tailwind.min.css';
 }
 
+/** Montserrat 800 (LCP do título hero) — mesmo diretório do Tailwind para deploy consistente. */
+function montserrat_800_font_href(): string {
+    $root = dirname(__DIR__);
+    $candidates = [
+        ['/assets/css/montserrat-800-latin.woff2', $root . '/assets/css/montserrat-800-latin.woff2'],
+        ['/assets/css/montserrat-800-latin.woff2', $root . '/public/assets/css/montserrat-800-latin.woff2'],
+        ['/assets/fonts/montserrat-800-latin.woff2', $root . '/assets/fonts/montserrat-800-latin.woff2'],
+    ];
+    foreach ($candidates as [$href, $path]) {
+        if (is_readable($path)) {
+            return $href . '?v=' . filemtime($path);
+        }
+    }
+    return '/assets/css/montserrat-800-latin.woff2?v=1';
+}
+
 function tailwind_stylesheet_version(): string {
     $root = dirname(__DIR__);
     $paths = [
@@ -27,6 +43,24 @@ function tailwind_stylesheet_version(): string {
         }
     }
     return $t > 0 ? (string) $t : '1';
+}
+
+// ── LANDING JS (ficheiro estático em /js/) ───────────────────────────────────
+/** Minificado gerado por `npm run build:js` (esbuild); fallback para landing.js. */
+function landing_js_href(): string {
+    $root = dirname(__DIR__);
+    if (is_readable($root . '/js/landing.min.js')) {
+        return '/js/landing.min.js';
+    }
+    return '/js/landing.js';
+}
+
+function landing_js_version(): string {
+    $root = dirname(__DIR__);
+    $path = is_readable($root . '/js/landing.min.js')
+        ? $root . '/js/landing.min.js'
+        : $root . '/js/landing.js';
+    return is_readable($path) ? (string) filemtime($path) : '1';
 }
 
 // ── ÍCONES SVG (heroicons) ───────────────────────────────────────────────────
@@ -59,9 +93,36 @@ function svg_icon(string $name, string $classes = 'w-6 h-6'): string {
 }
 
 // ── LOGO ─────────────────────────────────────────────────────────────────────
+function logo_asset_version(): string {
+    static $ver = null;
+    if ($ver !== null) {
+        return $ver;
+    }
+    $root = dirname(__DIR__);
+    $ver = '1';
+    foreach (['logo.png', 'logo-48.webp', 'logo-96.webp', 'logo-112.webp'] as $file) {
+        $path = $root . '/image/' . $file;
+        if (is_readable($path)) {
+            $ver = (string) max((int) $ver, filemtime($path));
+        }
+    }
+    return $ver;
+}
+
 function render_logo(int $size = 40, bool $fetch_priority_high = false): string {
-    $fp = $fetch_priority_high ? ' fetchpriority="high"' : '';
-    return "<img src=\"/image/logo.png\" width=\"{$size}\" height=\"{$size}\" alt=\"AquaIOT\" decoding=\"async\" style=\"object-fit:contain;\"{$fp} />";
+    $v = logo_asset_version();
+    $size = max(16, min(512, $size));
+    $webp = $size <= 56 ? 'logo-48' : ($size <= 80 ? 'logo-96' : 'logo-112');
+    $fp = $fetch_priority_high ? ' fetchpriority="high"' : ' fetchpriority="low"';
+    $loading = $fetch_priority_high ? '' : ' loading="lazy"';
+    $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    $wq = $esc("/image/{$webp}.webp?v={$v}");
+    $pq = $esc("/image/logo.png?v={$v}");
+    return '<picture>'
+        . "<source type=\"image/webp\" srcset=\"{$wq}\" width=\"{$size}\" height=\"{$size}\" />"
+        . "<img src=\"{$pq}\" width=\"{$size}\" height=\"{$size}\" alt=\"AquaIOT\" decoding=\"async\""
+        . " style=\"object-fit:contain;\"{$fp}{$loading} />"
+        . '</picture>';
 }
 
 // ── SEÇÃO BADGE ──────────────────────────────────────────────────────────────
@@ -85,7 +146,7 @@ function render_stars(int $count = 5): string {
 
 // ── ITEM CHECK / X ────────────────────────────────────────────────────────────
 function plan_item(string $text, bool $ok = true): string {
-    $color = $ok ? 'var(--cyan)' : '#8899bb';
+    $color = $ok ? 'var(--cyan)' : 'var(--gray)';
     $icon  = $ok ? svg_icon('check', 'w-4 h-4 flex-shrink-0') : svg_icon('x', 'w-4 h-4 flex-shrink-0');
-    return "<li class=\"flex items-center gap-3 text-sm\" style=\"color:{$color};\">{$icon}<span style=\"color:" . ($ok ? 'var(--white)' : '#8899bb') . ";\">{$text}</span></li>";
+    return "<li class=\"flex items-center gap-3 text-sm\" style=\"color:{$color};\">{$icon}<span style=\"color:" . ($ok ? 'var(--white)' : 'var(--gray)') . ";\">{$text}</span></li>";
 }

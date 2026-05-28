@@ -1,0 +1,36 @@
+# Ficheiros atualmente em stage (git add) — homolog → produção (site institucional + raiz)
+# Gerado para referência; atualizar com: git diff --cached --name-only > deploy/MANIFEST-staged.txt
+
+.gitignore
+deploy/README.md
+package-lock.json
+package.json
+public_html/.htaccess
+public_html/assets/css/tailwind-input.css
+public_html/assets/css/tailwind.min.css
+public_html/config.php
+public_html/contact/send.php
+public_html/favicon.ico
+public_html/image/anatel.png
+public_html/image/favicon.ico
+public_html/image/img-fundo.png
+public_html/image/img-fundo.webp
+public_html/image/logo.png
+public_html/image/og-image.png
+public_html/image/og.php
+public_html/image/og_cache/falta-dagua-no-condominio.png
+public_html/image/tron.png
+public_html/includes/helpers.php
+public_html/index.php
+public_html/index2.php
+public_html/privacidade.php
+public_html/robots.txt
+public_html/sitemap.xml
+public_shtml/index.php
+public_shtml/index2.php
+public_shtml/robots.txt
+tailwind.config.js
+
+# NÃO incluídos neste repositório (ver deploy/README.md):
+# - public_html/public/*  (existe .git próprio nessa pasta — stubs index.php, privacidade, assets/css duplicado)
+# - public_html/public/aquaiot-v2/  (repositório Git separado)

@@ -31,6 +31,21 @@ $articles = [
     'accent'  => [200, 100, 255],
     'icon_label' => '📄 Faturamento',
   ],
+  'assembleia-condominio-agua-dados-sindico' => [
+    'title'   => "Assembleia do condomínio:\nágua com dados e credibilidade",
+    'accent'  => [100, 200, 255],
+    'icon_label' => '📊 Assembleia',
+  ],
+  'checklist-gestao-hidrica-mensal-condominio' => [
+    'title'   => "Checklist mensal\ngestão hídrica no condomínio",
+    'accent'  => [80, 220, 160],
+    'icon_label' => '✅ Gestão',
+  ],
+  'individualizacao-consumo-agua-hidrometro-unico-condominio' => [
+    'title'   => "Individualização\nde consumo d'água",
+    'accent'  => [0, 180, 220],
+    'icon_label' => '📐 Por unidade',
+  ],
 ];
 
 $slug = preg_replace('/[^a-z0-9\-]/', '', $_GET['slug'] ?? '');

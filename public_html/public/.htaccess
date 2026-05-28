@@ -1,6 +1,25 @@
 # AquaIOT — Proteção de arquivos sensíveis
 Options -Indexes
 
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # HTTPS (proxy-aware)
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301,QSA]
+    RewriteRule ^robots\.txt$ /robots.php [L]
+    RewriteRule ^sitemap\.xml$ /sitemap.php [L]
+</IfModule>
+ErrorDocument 404 /404.php
+
+<IfModule mod_setenvif.c>
+    SetEnvIfNoCase HTTPS "on" AQUAIOT_TLS=1
+    SetEnvIfNoCase X-Forwarded-Proto "^https$" AQUAIOT_TLS=1
+</IfModule>
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=15552000; includeSubDomains" env=AQUAIOT_TLS
+</IfModule>
+
 # Bloqueia acesso a arquivos de sistema
 <FilesMatch "\.(log|sql|env|json|md|sh|bak|tmp)$">
     Order allow,deny

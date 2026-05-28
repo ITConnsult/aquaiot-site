@@ -4,20 +4,16 @@
  * LGPD — Lei nº 13.709/2018
  */
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/includes/site_base_url.php';
 require_once __DIR__ . '/includes/helpers.php';
+
+aquaiot_send_staging_seo_headers();
 
 $page_title = 'Política de Privacidade — ' . SITE_NAME;
 $atualizado = '10 de abril de 2026';
 
-$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-    || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
-    || (isset($_SERVER['SERVER_PORT']) && (string) $_SERVER['SERVER_PORT'] === '443');
-$detected_base = (!empty($_SERVER['HTTP_HOST']))
-    ? (($https ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'])
-    : rtrim(SITE_URL, '/');
-$base_url = (defined('SITE_URL_PUBLIC') && SITE_URL_PUBLIC !== '')
-    ? rtrim(SITE_URL_PUBLIC, '/')
-    : $detected_base;
+$base_url = aquaiot_site_canonical_base_url();
+$seo_robots = aquaiot_seo_robots_content();
 $canonical_priv = $base_url . '/privacidade.php';
 
 $tw_css_href = tailwind_stylesheet_href() . '?v=' . tailwind_stylesheet_version();
@@ -29,7 +25,7 @@ $gf_montserrat_priv = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><?= htmlspecialchars($page_title) ?></title>
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="<?= htmlspecialchars($seo_robots, ENT_QUOTES, 'UTF-8') ?>" />
   <meta name="description" content="Política de privacidade e proteção de dados pessoais da AquaIOT, em conformidade com a LGPD." />
   <link rel="canonical" href="<?= htmlspecialchars($canonical_priv, ENT_QUOTES, 'UTF-8') ?>" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />

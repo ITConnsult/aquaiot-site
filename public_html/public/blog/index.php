@@ -1,9 +1,39 @@
 <?php
-$SITE_URL  = 'https://aquaiot.com.br';
+require_once dirname(__DIR__, 2) . '/config.php';
+require_once dirname(__DIR__, 2) . '/includes/site_base_url.php';
+
+aquaiot_send_staging_seo_headers();
+
+$SITE_URL  = aquaiot_site_canonical_base_url();
+$seo_robots = aquaiot_seo_robots_content();
 $WA_NUMBER = '5548998624844';
 $WA_MSG    = urlencode('Olá! Quero saber mais sobre o AquaIOT.');
 
 $artigos = [
+  [
+    'slug'     => 'individualizacao-consumo-agua-hidrometro-unico-condominio',
+    'title'    => 'Individualização de consumo de água: quando o condomínio só tem um hidrômetro para todos',
+    'desc'     => 'Rateio injusto, assembleia tensa e falta de dado: como medir por apartamento e integrar leituras à gestão — solução AquaIOT.',
+    'date_fmt' => '10 de maio de 2026',
+    'readtime' => '8 min',
+    'emoji'    => '📐',
+  ],
+  [
+    'slug'     => 'assembleia-condominio-agua-dados-sindico',
+    'title'    => 'Assembleia do condomínio: como apresentar consumo de água com dados (e ganhar credibilidade)',
+    'desc'     => 'Roteiro para síndicos, administradoras e síndicos profissionais: o que levar à assembleia, ordem da fala e erros que minam a confiança.',
+    'date_fmt' => '12 de maio de 2026',
+    'readtime' => '7 min',
+    'emoji'    => '📊',
+  ],
+  [
+    'slug'     => 'checklist-gestao-hidrica-mensal-condominio',
+    'title'    => 'Checklist mensal de gestão hídrica para síndicos, administradoras e síndicos profissionais',
+    'desc'     => 'Rotina em quatro frentes: documentos, reservatórios, bombas e rede interna — para reduzir emergências e custos.',
+    'date_fmt' => '5 de maio de 2026',
+    'readtime' => '8 min',
+    'emoji'    => '✅',
+  ],
   [
     'slug'     => 'fatura-agua-cobrada-errada',
     'title'    => 'Fatura de água cobrada a mais? Como identificar erro da concessionária',
@@ -53,7 +83,7 @@ $artigos = [
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blog AquaIOT — Gestão de Água para Condomínios</title>
 <meta name="description" content="Artigos sobre monitoramento de reservatórios, detecção de vazamentos, gestão de bombas e economia de água em condomínios. Dicas práticas para síndicos.">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="<?= htmlspecialchars($seo_robots, ENT_QUOTES, 'UTF-8') ?>">
 <link rel="canonical" href="<?= $SITE_URL ?>/blog/">
 <meta property="og:type"        content="website">
 <meta property="og:title"       content="Blog AquaIOT — Gestão de Água para Condomínios">
@@ -109,7 +139,7 @@ nav{background:rgba(11,26,46,.95);backdrop-filter:blur(20px);border-bottom:1px s
       Gestão de Água para <span style="color:#00d4ff">Condomínios</span>
     </h1>
     <p style="color:var(--gray);max-width:560px;margin:0 auto;font-size:.97rem">
-      Artigos práticos para síndicos, zeladores e administradoras sobre monitoramento hídrico, economia de água e gestão eficiente.
+      Artigos práticos para síndicos, síndicos profissionais, zeladores e administradoras sobre monitoramento hídrico, economia de água e gestão eficiente.
     </p>
   </div>
 

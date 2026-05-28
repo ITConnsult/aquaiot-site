@@ -21,6 +21,13 @@ Options -Indexes
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
 </IfModule>
+<IfModule mod_setenvif.c>
+    SetEnvIfNoCase HTTPS "on" AQUAIOT_TLS=1
+    SetEnvIfNoCase X-Forwarded-Proto "^https$" AQUAIOT_TLS=1
+</IfModule>
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=15552000; includeSubDomains" env=AQUAIOT_TLS
+</IfModule>
 
 # ── PERFORMANCE ───────────────────────────────────────────────────────────────
 
@@ -54,18 +61,26 @@ DirectoryIndex index.php index.html
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # HTTPS (proxy-aware: X-Forwarded-Proto ou TLS directo)
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301,QSA]
+
+    # robots.txt / sitemap.xml → PHP (URLs absolutas ao host atual)
+    RewriteRule ^robots\.txt$ /robots.php [L]
+    RewriteRule ^sitemap\.xml$ /sitemap.php [L]
+
+    # Fonte hero (path antigo /assets/fonts/ → css/, evita 404 em cache HTML)
+    RewriteRule ^assets/fonts/montserrat-800-latin\.woff2$ /assets/css/montserrat-800-latin.woff2 [L]
+
     # Remove www (ajuste se precisar de www)
     # RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
     # RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
-
-    # Força HTTPS (descomente em produção com SSL)
-    # RewriteCond %{HTTPS} off
-    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # Protege a pasta contact/ (só aceita POST)
     RewriteCond %{REQUEST_METHOD} !^POST$
     RewriteRule ^contact/send\.php$ - [F,L]
 </IfModule>
 
-# Redireciona 404 para index
-ErrorDocument 404 /index.php
+# 404 real (SEO / analytics) — ver 404.php
+ErrorDocument 404 /404.php

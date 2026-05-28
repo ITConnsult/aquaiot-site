@@ -12,10 +12,17 @@ document_errors/
 *.env
 private/
 
-# AquaIOT v2 — repositório Git próprio (código real aqui; em public/ é symlink)
-public_html/aquaiot-v2/
+# Rate limit do formulário de contato (gerado em runtime)
+public_html/data/contact_rl/*.json
 
-# Backup de .git antigo em public/ (se existir)
+# Bare mirror partilhado homolog → produção (ver deploy/pendente/ADMIN-PAINEL-PLANO.md)
+mirrors/
+
+# AquaIOT v2 tem repositório Git próprio (código em public_html/aquaiot-v2/.git)
+public_html/aquaiot-v2/
+public_html/public/aquaiot-v2/
+
+# Repositório Git antigo em public/ (removido — ver deploy/concluido/GIT-LIMPEZA.md); não versionar
 public_html/public/.git.legacy-public-folder/
 
 # Local na raiz do domínio — não versionar (IDE, backups, notas, builds)
