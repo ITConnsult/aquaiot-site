@@ -16,6 +16,7 @@
 
 require_once dirname(__DIR__, 3) . '/config.php';
 require_once dirname(__DIR__, 3) . '/includes/site_base_url.php';
+require_once dirname(__DIR__, 3) . '/includes/site_sitemap.php';
 
 aquaiot_send_staging_seo_headers();
 
@@ -24,7 +25,14 @@ $seo_robots = aquaiot_seo_robots_content();
 $WA_NUMBER = '5548998624844';
 $WA_MSG    = urlencode('Olá! Quero saber mais sobre o AquaIOT para meu condomínio.');
 $canonical = $SITE_URL . '/blog/' . $meta['slug'] . '/';
-$og_image  = $SITE_URL . '/image/og.php?slug=' . urlencode($meta['slug']);
+// Capa com IA (admin do blog) quando existe; senão a imagem gerada com o título.
+$cover     = aquaiot_blog_cover($meta['slug']);
+$og_image  = $cover ? $SITE_URL . $cover['path'] : $SITE_URL . '/image/og.php?slug=' . urlencode($meta['slug']);
+[$og_w, $og_h] = $cover ? [1200, 675] : [1200, 630];
+// Data de atualização: a do arquivo do artigo (republicação/edição), nunca antes da publicação.
+$artigoFile   = (string) ($_SERVER['SCRIPT_FILENAME'] ?? '');
+$date_mod     = $meta['updated'] ?? (is_file($artigoFile) ? date('Y-m-d', (int) filemtime($artigoFile)) : $meta['date']);
+$date_mod     = max($date_mod, $meta['date']);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -44,7 +52,12 @@ $og_image  = $SITE_URL . '/image/og.php?slug=' . urlencode($meta['slug']);
 <meta property="og:title"       content="<?= htmlspecialchars($meta['title']) ?>">
 <meta property="og:description" content="<?= htmlspecialchars($meta['description']) ?>">
 <meta property="og:image"       content="<?= $og_image ?>">
+<meta property="og:image:width" content="<?= $og_w ?>">
+<meta property="og:image:height" content="<?= $og_h ?>">
+<meta property="og:image:alt"   content="<?= htmlspecialchars($meta['title']) ?>">
 <meta property="article:published_time" content="<?= $meta['date'] ?>T08:00:00-03:00">
+<meta property="article:modified_time" content="<?= $date_mod ?>T08:00:00-03:00">
+<?php if ($cover): ?><link rel="preload" as="image" href="<?= htmlspecialchars($cover['path']) ?>" fetchpriority="high"><?php endif; ?>
 
 <!-- Twitter Card -->
 <meta name="twitter:card"        content="summary_large_image">
@@ -62,7 +75,8 @@ $og_image  = $SITE_URL . '/image/og.php?slug=' . urlencode($meta['slug']);
       "headline": <?= json_encode($meta['title']) ?>,
       "description": <?= json_encode($meta['description']) ?>,
       "datePublished": "<?= $meta['date'] ?>T08:00:00-03:00",
-      "dateModified": "<?= $meta['date'] ?>T08:00:00-03:00",
+      "dateModified": "<?= $date_mod ?>T08:00:00-03:00",
+      "inLanguage": "pt-BR",
       "author": {"@type": "Organization", "name": "AquaIOT", "url": "<?= $SITE_URL ?>"},
       "publisher": {
         "@type": "Organization",
@@ -70,7 +84,7 @@ $og_image  = $SITE_URL . '/image/og.php?slug=' . urlencode($meta['slug']);
         "logo": {"@type": "ImageObject", "url": "<?= $SITE_URL ?>/image/og-image.png"}
       },
       "mainEntityOfPage": {"@type": "WebPage", "@id": "<?= $canonical ?>"},
-      "image": "<?= $og_image ?>"
+      "image": {"@type": "ImageObject", "url": "<?= $og_image ?>", "width": <?= $og_w ?>, "height": <?= $og_h ?>}
     },
     {
       "@type": "BreadcrumbList",
@@ -183,6 +197,11 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,26,46,.95);backdrop-filt
     <span>·</span>
     <span>✍️ Equipe AquaIOT</span>
   </div>
+  <?php if ($cover): ?>
+  <img src="<?= htmlspecialchars($cover['path']) ?>" width="1200" height="675" alt="<?= htmlspecialchars($meta['title']) ?>"
+       fetchpriority="high" decoding="async"
+       style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin-top:1.6rem;border:1px solid rgba(0,212,255,.12)">
+  <?php endif; ?>
 </header>
 
 <!-- ARTICLE BODY -->

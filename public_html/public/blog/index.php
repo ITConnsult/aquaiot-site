@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__, 2) . '/config.php';
 require_once dirname(__DIR__, 2) . '/includes/site_base_url.php';
+require_once dirname(__DIR__, 2) . '/includes/site_sitemap.php';
 
 aquaiot_send_staging_seo_headers();
 
@@ -75,6 +76,16 @@ $artigos = [
     'emoji'    => '💧',
   ],
 ];
+$artigosDin = is_file(__DIR__ . '/includes/artigos_publicados.php')
+  ? (require __DIR__ . '/includes/artigos_publicados.php')
+  : [];
+if (is_array($artigosDin) && $artigosDin !== []) {
+  $slugsDin = array_column($artigosDin, 'slug');
+  $artigos = array_merge(
+    $artigosDin,
+    array_values(array_filter($artigos, fn($a) => ! in_array($a['slug'], $slugsDin, true)))
+  );
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -91,7 +102,13 @@ $artigos = [
 <meta property="og:image"       content="<?= $SITE_URL ?>/image/og-image.png">
 <meta property="og:url"         content="<?= $SITE_URL ?>/blog/">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Blog","name":"Blog AquaIOT","description":"Artigos sobre gestão de água em condomínios","url":"<?= $SITE_URL ?>/blog/","publisher":{"@type":"Organization","name":"AquaIOT","url":"<?= $SITE_URL ?>"}}
+<?= json_encode([
+  '@context' => 'https://schema.org', '@type' => 'Blog', 'name' => 'Blog AquaIOT',
+  'description' => 'Artigos sobre gestão de água em condomínios', 'url' => $SITE_URL . '/blog/', 'inLanguage' => 'pt-BR',
+  'publisher' => ['@type' => 'Organization', 'name' => 'AquaIOT', 'url' => $SITE_URL],
+  'blogPost' => array_map(fn($a) => ['@type' => 'BlogPosting', 'headline' => $a['title'], 'url' => $SITE_URL . '/blog/' . $a['slug'] . '/']
+    + (($c = aquaiot_blog_cover($a['slug'])) ? ['image' => $SITE_URL . $c['path']] : []), $artigos),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3LYEMSBN0Z"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-3LYEMSBN0Z');</script>
@@ -146,7 +163,13 @@ nav{background:rgba(11,26,46,.95);backdrop-filter:blur(20px);border-bottom:1px s
   <div class="grid md:grid-cols-2 gap-6">
     <?php foreach ($artigos as $i => $a): ?>
     <a href="/blog/<?= $a['slug'] ?>/" class="card <?= $i === 0 ? 'md:col-span-2' : '' ?>">
+      <?php if ($capa = aquaiot_blog_cover($a['slug'])): ?>
+      <img src="<?= htmlspecialchars($capa['path']) ?>" width="1200" height="675" alt="<?= htmlspecialchars($a['title']) ?>"
+           loading="<?= $i < 2 ? 'eager' : 'lazy' ?>" decoding="async"
+           style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:1rem">
+      <?php else: ?>
       <div style="font-size:<?= $i === 0 ? '2rem' : '1.6rem' ?>;margin-bottom:.8rem"><?= $a['emoji'] ?></div>
+      <?php endif; ?>
       <div class="flex items-center gap-3 mb-3">
         <span style="font-size:.7rem;color:var(--gray)"><?= $a['date_fmt'] ?></span>
         <span style="color:rgba(136,153,187,.4)">·</span>
