@@ -6,6 +6,7 @@ Quando o item estiver **fechado** na prática e o doc passar a ser só referênc
 
 | Documento | Tema |
 |-----------|------|
+| `ADMINLTE4-PILOTO-HOMOLOG.md` | Piloto AdminLTE 4 — admin/dashboard LTE, só homolog, roadmap cutover |
 | `PROPOSTA-COMERCIAL-IA.md` | Orçamentos, composição, proposta pública, checklist MVP |
 | `OPENCLAW-INTEGRACAO.md` | Gateway OpenClaw: análise, fases, uso sugerido com AquaIOT |
 | `INSTAGRAM-POSTAGEM-AUTOMATICA.md` | Postagem Instagram com IA — **MVP implementado**; OAuth @aqua.iot OK; App Review pendente |

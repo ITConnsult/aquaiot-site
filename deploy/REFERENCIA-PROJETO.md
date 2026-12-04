@@ -108,7 +108,9 @@ Modelo **dois repositórios Git** (raiz vs `aquaiot-v2/`) — ver secção 2 em 
 - **Modais:** `includes/admin_modals.php`.
 - **ACL painel limitado (só WhatsApp):** `lib/AdminPainelAcl.php` + coluna `admin_painel_tabs` (SQL em `deploy/sql/admin-painel-tabs.sql`).
 
-Guia de produto/admin extra: **`deploy/pendente/ADMIN-PAINEL-PLANO.md`**.
+**Piloto AdminLTE 4 (somente homolog):** shell paralelo `admin_lte.php` + dashboards `dashboard_lte.php` — ver **`deploy/pendente/ADMINLTE4-PILOTO-HOMOLOG.md`**. Produção continua em `admin.php` até cutover.
+
+Guia de produto/admin extra (legado): **`deploy/pendente/ADMIN-PAINEL-PLANO.md`**.
 
 ---
 
@@ -163,6 +165,7 @@ Exemplos frequentes:
 | Sessão multi-nó / CSP / superfície | `deploy/pendente/D1-SESSAO-MULTI-NO.md`, `deploy/pendente/D2-CSP-STAGING.md`, `deploy/concluido/D2-ENDPOINTS-PUBLICOS.md` |
 | Retenção de dados | `deploy/pendente/C1-RETENCAO-DADOS.md` |
 | Arquitectura / roadmap | `deploy/pendente/PLANO-ACAO-ARQUITETURA.md`, `deploy/CHECKLIST-MELHORIAS.md` |
+| **AdminLTE 4 piloto (homolog)** | `deploy/pendente/ADMINLTE4-PILOTO-HOMOLOG.md` |
 | Proposta comercial IA (MVP) | `deploy/pendente/PROPOSTA-COMERCIAL-IA.md` |
 | OpenClaw (gateway agentes / canais) | `deploy/pendente/OPENCLAW-INTEGRACAO.md` |
 | Instagram — guia operacional | `deploy/concluido/INSTAGRAM-POSTAGEM-GUIA.md` |
