@@ -27,13 +27,15 @@
         "contactType": "sales",
         "availableLanguage": "Portuguese"
       },
-      "sameAs": ["https://wa.me/<?= WHATSAPP_NUMBER ?>"]
+      "sameAs": ["https://wa.me/<?= WHATSAPP_NUMBER ?>", "https://play.google.com/store/apps/details?id=br.com.aquaiot.app"]
     },
     {
       "@type": "SoftwareApplication",
       "name": <?= json_encode(SITE_NAME, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
       "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Web, iOS, Android",
+      "operatingSystem": "Web, Android",
+      "installUrl": "https://play.google.com/store/apps/details?id=br.com.aquaiot.app",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=br.com.aquaiot.app",
       "description": <?= json_encode(SITE_DESCRIPTION, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
       "url": <?= json_encode($base_url, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
       "offers": {
@@ -81,7 +83,7 @@
     "availableLanguage": "Portuguese",
     "contactOption": "TollFree"
   },
-  "sameAs": ["https://wa.me/<?= WHATSAPP_NUMBER ?>"]
+  "sameAs": ["https://wa.me/<?= WHATSAPP_NUMBER ?>", "https://play.google.com/store/apps/details?id=br.com.aquaiot.app"]
 }
 </script>
 <script type="application/ld+json">
@@ -90,24 +92,7 @@
   "@type": "Product",
   "name": <?= json_encode('AquaIOT — Sistema de Telemetria Hídrica para Condomínios', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
   "description": <?= json_encode(SITE_DESCRIPTION, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
-  "brand": {"@type": "Brand", "name": <?= json_encode(SITE_NAME, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>},
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "5",
-    "reviewCount": "<?= count($testimonials) ?>",
-    "bestRating": "5",
-    "worstRating": "1"
-  },
-  "review": [
-    <?php foreach ($testimonials as $i => $t): ?>
-    {
-      "@type": "Review",
-      "author": <?= json_encode(['@type' => 'Person', 'name' => (string) ($t['name'] ?? '')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
-      "reviewRating": {"@type": "Rating", "ratingValue": "<?= (int) ($t['stars'] ?? 5) ?>", "bestRating": "5"},
-      "reviewBody": <?= json_encode(htmlspecialchars_decode(strip_tags($t['text'] ?? ''), ENT_QUOTES | ENT_HTML5), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
-    }<?= $i < count($testimonials) - 1 ? ',' : '' ?>
-    <?php endforeach; ?>
-  ]
+  "brand": {"@type": "Brand", "name": <?= json_encode(SITE_NAME, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>}
 }
 </script>
 <script type="application/ld+json">
