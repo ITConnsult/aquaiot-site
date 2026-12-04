@@ -637,6 +637,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <?php include __DIR__ . '/includes/landing_seguranca.php'; ?>
 
+<?php include __DIR__ . '/includes/landing_blog.php'; ?>
+
 <?php include __DIR__ . '/includes/landing_faq.php'; ?>
 
 <?php include __DIR__ . '/includes/landing_cta_final.php'; ?>

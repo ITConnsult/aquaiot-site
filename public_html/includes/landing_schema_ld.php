@@ -27,7 +27,7 @@
         "contactType": "sales",
         "availableLanguage": "Portuguese"
       },
-      "sameAs": ["https://wa.me/<?= WHATSAPP_NUMBER ?>", "https://play.google.com/store/apps/details?id=br.com.aquaiot.app"]
+      "sameAs": <?= json_encode(aquaiot_same_as(), JSON_UNESCAPED_SLASHES) ?>
     },
     {
       "@type": "SoftwareApplication",
@@ -83,7 +83,7 @@
     "availableLanguage": "Portuguese",
     "contactOption": "TollFree"
   },
-  "sameAs": ["https://wa.me/<?= WHATSAPP_NUMBER ?>", "https://play.google.com/store/apps/details?id=br.com.aquaiot.app"]
+  "sameAs": <?= json_encode(aquaiot_same_as(), JSON_UNESCAPED_SLASHES) ?>
 }
 </script>
 <script type="application/ld+json">

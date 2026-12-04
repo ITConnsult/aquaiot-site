@@ -31,6 +31,17 @@ define('WHATSAPP_NUMBER',  '5548998624844');
 define('WHATSAPP_MSG',     urlencode('Olá! Gostaria de saber mais sobre o sistema AquaIOT para meu condomínio.'));
 define('EMAIL_CONTACT',    'comercial@aquaiot.com.br');
 define('PHONE_DISPLAY',    '(48) 99862-4844');
+
+// Presenças oficiais (sameAs dos dados estruturados, rodapé e páginas). Vazio = não aparece.
+define('PLAY_STORE_URL',   'https://play.google.com/store/apps/details?id=br.com.aquaiot.app');
+define('SOCIAL_INSTAGRAM', 'https://www.instagram.com/aqua.iot/');
+define('SOCIAL_LINKEDIN',  '');
+
+/** @return list<string> URLs oficiais da empresa (schema sameAs). */
+function aquaiot_same_as(): array
+{
+    return array_values(array_filter(['https://wa.me/' . WHATSAPP_NUMBER, PLAY_STORE_URL, SOCIAL_INSTAGRAM, SOCIAL_LINKEDIN]));
+}
 define('COMPANY_CITY',     'Santa Catarina, Brasil');
 
 // ── EQUIPE ──────────────────────────────────────────────────────────────────

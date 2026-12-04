@@ -52,7 +52,7 @@ if (! empty($meta['service'])) {
         'serviceType' => $meta['service'],
         'description' => $meta['description'],
         'url' => $canonical,
-        'provider' => ['@type' => 'Organization', 'name' => 'AquaIOT', 'url' => $SITE_URL . '/', 'telephone' => '+55-48-99862-4844'],
+        'provider' => ['@type' => 'Organization', 'name' => 'AquaIOT', 'url' => $SITE_URL . '/', 'telephone' => '+55-48-99862-4844', 'sameAs' => aquaiot_same_as()],
         'areaServed' => ['@type' => 'Country', 'name' => 'Brasil'],
         'audience' => ['@type' => 'Audience', 'audienceType' => 'Condomínios, síndicos e administradoras'],
     ];
@@ -249,7 +249,9 @@ table.ficha td{color:var(--white);font-weight:600}
         <?php endforeach; ?>
         <?php endif; ?>
         <p class="tit" style="margin-top:16px">App AquaIoT</p>
-        <a class="item" href="https://play.google.com/store/apps/details?id=br.com.aquaiot.app" target="_blank" rel="noopener"><b>Baixar na Google Play</b><small>Para síndicos, administradoras e moradores.</small></a>
+        <a href="<?= htmlspecialchars(PLAY_STORE_URL) ?>" target="_blank" rel="noopener" style="display:block;margin-left:-8px"><img src="/image/google-play-badge-pt.png" width="172" height="67" alt="Disponível no Google Play" loading="lazy"></a>
+        <p style="font-size:.75rem;color:var(--gray);margin-top:4px">Para síndicos, administradoras e moradores.</p>
+        <?php if (SOCIAL_INSTAGRAM !== ''): ?><p class="tit" style="margin-top:16px">Instagram</p><a class="item" href="<?= htmlspecialchars(SOCIAL_INSTAGRAM) ?>" target="_blank" rel="noopener me"><b>@aqua.iot</b><small>Dicas de gestão de água toda semana.</small></a><?php endif; ?>
       </div>
     </aside>
   </div>

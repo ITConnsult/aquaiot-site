@@ -16,6 +16,9 @@
         <p class="text-sm leading-relaxed" style="color:var(--gray);">
           Inovação, Precisão e Sustentabilidade no monitoramento hídrico de condomínios e edificações inteligentes.
         </p>
+        <a href="<?= htmlspecialchars(PLAY_STORE_URL, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" data-track="footer_google_play" style="display:inline-block;margin-top:1rem;">
+          <img src="/image/google-play-badge-pt.png" width="162" height="63" alt="Disponível no Google Play" loading="lazy" style="display:block;height:auto;margin-left:-10px;">
+        </a>
         <h2 class="syne font-bold mb-4 text-base" style="color:var(--cyan);margin-top:1.5rem;"><a href="/solucoes/" class="hover:text-white transition-colors">Soluções</a></h2>
         <ul class="space-y-2 text-sm" style="color:var(--gray);">
           <?php
@@ -55,6 +58,18 @@
             <?= svg_icon('mail', 'w-4 h-4') ?>
             <a href="mailto:<?= EMAIL_CONTACT ?>" class="hover:text-white transition-colors"><?= EMAIL_CONTACT ?></a>
           </li>
+          <?php if (SOCIAL_INSTAGRAM !== ''): ?>
+          <li class="flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+            <a href="<?= htmlspecialchars(SOCIAL_INSTAGRAM, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener me" class="hover:text-white transition-colors">@aqua.iot</a>
+          </li>
+          <?php endif; ?>
+          <?php if (SOCIAL_LINKEDIN !== ''): ?>
+          <li class="flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21H9z"/></svg>
+            <a href="<?= htmlspecialchars(SOCIAL_LINKEDIN, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener me" class="hover:text-white transition-colors">LinkedIn</a>
+          </li>
+          <?php endif; ?>
           <li class="flex items-center gap-2">
             <?= svg_icon('location', 'w-4 h-4') ?>
             <?= COMPANY_CITY ?>
