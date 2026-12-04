@@ -3,6 +3,12 @@
  * Política de Privacidade — AquaIOT (site institucional)
  * LGPD — Lei nº 13.709/2018
  */
+// Política do aplicativo Android (Google Play): privacidade.php?doc=app
+if (($_GET['doc'] ?? '') === 'app') {
+    require __DIR__ . '/privacidade-app.php';
+    exit;
+}
+
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/site_base_url.php';
 require_once __DIR__ . '/includes/helpers.php';
