@@ -35,8 +35,8 @@ aquaiot_app_src/
 /aquaiot-*.md
 /guia-equipe.md
 
-# hmlg isolado: o aquaiot-v2 de homologação tem repositório próprio (branch hmlg/admin-hidro)
-public_html/public/aquaiot-v2/
+# Específicos de cada ambiente (produção e hmlg compartilham este repositório)
+public_html/public/.user.ini
 # App Expo (grande; fica fora deste repositório) e backups de deploy
 mobile/
 deploy/backup-deploy-*/
