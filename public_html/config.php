@@ -42,7 +42,13 @@ function aquaiot_same_as(): array
 {
     return array_values(array_filter(['https://wa.me/' . WHATSAPP_NUMBER, PLAY_STORE_URL, SOCIAL_INSTAGRAM, SOCIAL_LINKEDIN]));
 }
-define('COMPANY_CITY',     'Santa Catarina, Brasil');
+// Endereço igual ao do Perfil da Empresa no Google (NAP consistente: nome, endereço e telefone).
+define('COMPANY_STREET',   'R. Antônio Scherer, 333');
+define('COMPANY_DISTRICT', 'Kobrasol');
+define('COMPANY_LOCALITY', 'São José');
+define('COMPANY_REGION',   'SC');
+define('COMPANY_ZIP',      '88102-090');
+define('COMPANY_CITY',     'R. Antônio Scherer, 333 · Kobrasol, São José/SC');
 
 // ── EQUIPE ──────────────────────────────────────────────────────────────────
 define('TEAM', serialize([

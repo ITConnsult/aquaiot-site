@@ -18,7 +18,10 @@
       "email": "<?= EMAIL_CONTACT ?>",
       "address": {
         "@type": "PostalAddress",
-        "addressRegion": "SC",
+        "streetAddress": <?= json_encode(COMPANY_STREET . ' - ' . COMPANY_DISTRICT, JSON_UNESCAPED_UNICODE) ?>,
+        "addressLocality": <?= json_encode(COMPANY_LOCALITY, JSON_UNESCAPED_UNICODE) ?>,
+        "addressRegion": "<?= COMPANY_REGION ?>",
+        "postalCode": "<?= COMPANY_ZIP ?>",
         "addressCountry": "BR"
       },
       "contactPoint": {
@@ -73,15 +76,17 @@
   ],
   "address": {
     "@type": "PostalAddress",
-    "addressRegion": "SC",
+    "streetAddress": <?= json_encode(COMPANY_STREET . ' - ' . COMPANY_DISTRICT, JSON_UNESCAPED_UNICODE) ?>,
+    "addressLocality": <?= json_encode(COMPANY_LOCALITY, JSON_UNESCAPED_UNICODE) ?>,
+    "addressRegion": "<?= COMPANY_REGION ?>",
+    "postalCode": "<?= COMPANY_ZIP ?>",
     "addressCountry": "BR"
   },
   "contactPoint": {
     "@type": "ContactPoint",
     "telephone": "+<?= htmlspecialchars(WHATSAPP_NUMBER, ENT_QUOTES, 'UTF-8') ?>",
     "contactType": "sales",
-    "availableLanguage": "Portuguese",
-    "contactOption": "TollFree"
+    "availableLanguage": "Portuguese"
   },
   "sameAs": <?= json_encode(aquaiot_same_as(), JSON_UNESCAPED_SLASHES) ?>
 }
