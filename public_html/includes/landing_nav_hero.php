@@ -11,6 +11,7 @@ $nav_primary = [
     '#contato'          => ['label' => 'Contato', 'mobile' => 'Contato'],
 ];
 $nav_secondary = [
+    '/solucoes/'  => 'Soluções',
     '#beneficios' => 'Benefícios',
     '#sobre'      => 'Sobre',
     '#faq'        => 'FAQ',

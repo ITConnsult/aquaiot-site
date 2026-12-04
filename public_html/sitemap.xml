@@ -13,6 +13,42 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://aquaiot.com.br/solucoes/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aquaiot.com.br/solucoes/individualizacao-de-agua-em-condominio/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aquaiot.com.br/solucoes/medidor-de-agua-individual-nb-iot/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aquaiot.com.br/solucoes/monitoramento-de-reservatorio/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aquaiot.com.br/solucoes/monitoramento-de-bombas-dagua/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://aquaiot.com.br/solucoes/analise-de-conta-de-agua-com-ia/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://aquaiot.com.br/blog/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>

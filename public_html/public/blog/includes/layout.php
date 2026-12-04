@@ -172,7 +172,8 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,26,46,.95);backdrop-filt
   <nav aria-label="Breadcrumb" style="font-size:.75rem;color:var(--gray)">
     <a href="/" style="color:var(--gray);text-decoration:none">Home</a>
     <span class="mx-1.5">›</span>
-    <a href="/blog/" style="color:var(--gray);text-decoration:none">Blog</a>
+    <a href="/solucoes/" style="color:var(--gray);text-decoration:none">Soluções</a>
+      <a href="/blog/" style="color:var(--gray);text-decoration:none">Blog</a>
     <span class="mx-1.5">›</span>
     <span style="color:var(--white)"><?= htmlspecialchars($meta['title']) ?></span>
   </nav>
@@ -257,6 +258,31 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,26,46,.95);backdrop-filt
         </a>
         <?php endforeach; ?>
       </div>
+      <?php
+      // Solução do mesmo assunto (link interno do blog para as páginas de serviço).
+      $solucaoMapa = [
+          'individualizacao' => 'individualizacao-de-agua-em-condominio', 'rateio' => 'individualizacao-de-agua-em-condominio',
+          'assembleia' => 'individualizacao-de-agua-em-condominio', 'reservatorio' => 'monitoramento-de-reservatorio',
+          'falta-dagua' => 'monitoramento-de-reservatorio', 'bomba' => 'monitoramento-de-bombas-dagua',
+          'fatura' => 'analise-de-conta-de-agua-com-ia', 'vazamento' => 'monitoramento-de-reservatorio',
+          'checklist' => 'analise-de-conta-de-agua-com-ia',
+      ];
+      $solucaoSlug = null;
+      foreach ($solucaoMapa as $chave => $alvo) {
+          if (str_contains($meta['slug'], $chave)) { $solucaoSlug = $alvo; break; }
+      }
+      require_once dirname(__DIR__, 2) . '/solucoes/includes/servicos.php';
+      require_once dirname(__DIR__, 2) . '/solucoes/includes/icones.php';
+      $solucao = $solucaoSlug ? (array_values(array_filter(aquaiot_servicos(), static fn ($x) => $x['slug'] === $solucaoSlug))[0] ?? null) : null;
+      ?>
+      <?php if ($solucao): ?>
+      <hr style="border-color:rgba(0,212,255,.1);margin:1.2rem 0">
+      <p class="text-xs font-bold tracking-widest uppercase mb-3" style="color:#00d4ff">Solução AquaIOT</p>
+      <a href="/solucoes/<?= htmlspecialchars($solucao['slug']) ?>/" class="rel-card block" style="text-decoration:none">
+        <p class="font-bold text-sm mb-1" style="color:var(--white)"><span style="color:#00d4ff;display:inline-flex;vertical-align:-4px;margin-right:4px"><?= aquaiot_icone($solucao['icone'], 18) ?></span><?= htmlspecialchars($solucao['nome']) ?></p>
+        <p style="font-size:.75rem;color:var(--gray)"><?= htmlspecialchars($solucao['resumo']) ?></p>
+      </a>
+      <?php endif; ?>
       <hr style="border-color:rgba(0,212,255,.1);margin:1.2rem 0">
       <p class="text-xs font-bold tracking-widest uppercase mb-3" style="color:#00d4ff">Fale com a gente</p>
       <a href="https://wa.me/<?= $WA_NUMBER ?>?text=<?= $WA_MSG ?>" target="_blank" rel="noopener"
@@ -277,6 +303,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,26,46,.95);backdrop-filt
     </a>
     <div class="flex gap-6">
       <a href="/" style="color:var(--gray);text-decoration:none">Site</a>
+      <a href="/solucoes/" style="color:var(--gray);text-decoration:none">Soluções</a>
       <a href="/blog/" style="color:var(--gray);text-decoration:none">Blog</a>
       <a href="/#contato" style="color:var(--gray);text-decoration:none">Contato</a>
     </div>

@@ -15,7 +15,28 @@ function aquaiot_site_sitemap_core_entries(): array
     return [
         ['path' => '/', 'changefreq' => 'weekly', 'priority' => '1.0', 'lastmod' => null],
         ['path' => '/privacidade.php', 'changefreq' => 'yearly', 'priority' => '0.3', 'lastmod' => null],
+        ...aquaiot_site_sitemap_solucoes_entries(),
     ];
+}
+
+/**
+ * Páginas de serviço (/solucoes/ e /solucoes/{slug}/), a partir do cadastro em public/solucoes/includes/servicos.php.
+ *
+ * @return list<array{path: string, changefreq: string, priority: string, lastmod: ?string}>
+ */
+function aquaiot_site_sitemap_solucoes_entries(): array
+{
+    $cadastro = dirname(__DIR__) . '/public/solucoes/includes/servicos.php';
+    if (! is_readable($cadastro)) {
+        return [];
+    }
+    require_once $cadastro;
+    $entries = [['path' => '/solucoes/', 'changefreq' => 'monthly', 'priority' => '0.8', 'lastmod' => null]];
+    foreach (aquaiot_servicos() as $s) {
+        $entries[] = ['path' => '/solucoes/' . $s['slug'] . '/', 'changefreq' => 'monthly', 'priority' => '0.9', 'lastmod' => null];
+    }
+
+    return $entries;
 }
 
 /**
@@ -51,6 +72,8 @@ function aquaiot_site_sitemap_apply_lastmod(array $entries, ?string $publicHtmlR
             $e['lastmod'] = gmdate('Y-m-d', (int) filemtime($idx));
         } elseif ($e['path'] === '/privacidade.php' && is_readable($priv)) {
             $e['lastmod'] = gmdate('Y-m-d', (int) filemtime($priv));
+        } elseif (str_starts_with($e['path'], '/solucoes/') && is_readable($f = $root . '/public' . $e['path'] . 'index.php')) {
+            $e['lastmod'] = gmdate('Y-m-d', (int) filemtime($f));
         } else {
             $e['lastmod'] = gmdate('Y-m-d');
         }

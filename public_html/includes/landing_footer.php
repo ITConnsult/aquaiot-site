@@ -16,6 +16,14 @@
         <p class="text-sm leading-relaxed" style="color:var(--gray);">
           Inovação, Precisão e Sustentabilidade no monitoramento hídrico de condomínios e edificações inteligentes.
         </p>
+        <h2 class="syne font-bold mb-4 text-base" style="color:var(--cyan);margin-top:1.5rem;"><a href="/solucoes/" class="hover:text-white transition-colors">Soluções</a></h2>
+        <ul class="space-y-2 text-sm" style="color:var(--gray);">
+          <?php
+          require_once dirname(__DIR__) . '/public/solucoes/includes/servicos.php';
+          foreach (aquaiot_servicos() as $servico): ?>
+            <li><a href="/solucoes/<?= htmlspecialchars($servico['slug'], ENT_QUOTES, 'UTF-8') ?>/" class="hover:text-white transition-colors"><?= htmlspecialchars($servico['nome'], ENT_QUOTES, 'UTF-8') ?></a></li>
+          <?php endforeach; ?>
+        </ul>
       </div>
       <div>
         <h2 class="syne font-bold mb-4 text-base" style="color:var(--cyan);">Navegação</h2>
