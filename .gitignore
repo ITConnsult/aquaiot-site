@@ -34,3 +34,9 @@ aquaiot_app/
 aquaiot_app_src/
 /aquaiot-*.md
 /guia-equipe.md
+
+# Específicos de cada ambiente (produção e hmlg compartilham este repositório)
+public_html/public/.user.ini
+# App Expo (grande; fica fora deste repositório) e backups de deploy
+mobile/
+deploy/backup-deploy-*/
