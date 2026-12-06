@@ -31,22 +31,6 @@
         "availableLanguage": "Portuguese"
       },
       "sameAs": <?= json_encode(aquaiot_same_as(), JSON_UNESCAPED_SLASHES) ?>
-    },
-    {
-      "@type": "SoftwareApplication",
-      "name": <?= json_encode(SITE_NAME, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Web, Android",
-      "installUrl": "https://play.google.com/store/apps/details?id=br.com.aquaiot.app",
-      "downloadUrl": "https://play.google.com/store/apps/details?id=br.com.aquaiot.app",
-      "description": <?= json_encode(SITE_DESCRIPTION, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
-      "url": <?= json_encode($base_url, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "BRL",
-        "description": "Sob consulta — personalizado por condomínio"
-      }
     }
   ]
 }
@@ -94,10 +78,13 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Product",
-  "name": <?= json_encode('AquaIOT — Sistema de Telemetria Hídrica para Condomínios', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
+  "@type": "Service",
+  "name": <?= json_encode('Telemetria de água para condomínios', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
+  "serviceType": "Individualização de água e monitoramento de reservatórios e bombas",
   "description": <?= json_encode(SITE_DESCRIPTION, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
-  "brand": {"@type": "Brand", "name": <?= json_encode(SITE_NAME, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>}
+  "provider": {"@type": "LocalBusiness", "name": <?= json_encode(SITE_NAME, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>, "url": <?= json_encode($base_url, JSON_UNESCAPED_SLASHES) ?>},
+  "areaServed": {"@type": "Country", "name": "Brasil"},
+  "url": <?= json_encode($base_url . '/solucoes/', JSON_UNESCAPED_SLASHES) ?>
 }
 </script>
 <script type="application/ld+json">
