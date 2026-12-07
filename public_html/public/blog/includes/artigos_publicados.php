@@ -3,6 +3,15 @@
 return array (
   0 => 
   array (
+    'slug' => 'abastecimento-agua-condominio-emergencia',
+    'title' => 'Abastecimento de Água no Condomínio: Plano de Emergência Passo a Passo',
+    'desc' => 'Abastecimento de água no condomínio parou? Veja o passo a passo para agir rápido, evitar conflitos e prevenir novas crises com monitoramento inteligente.',
+    'date_fmt' => '5 de dezembro de 2026',
+    'readtime' => '7 min',
+    'emoji' => '🚰',
+  ),
+  1 => 
+  array (
     'slug' => 'monitoramento-inteligente-detectar-vazamentos-ocultos-condominio',
     'title' => 'Monitoramento Inteligente: Como Detectar Vazamentos Ocultos no Condomínio a Tempo',
     'desc' => 'Descubra como a tecnologia IoT ajuda administradoras a identificar vazamentos ocultos em condomínios antes que a conta de água dispare. Veja como funciona.',
@@ -10,7 +19,7 @@ return array (
     'readtime' => '6 min',
     'emoji' => '💧',
   ),
-  1 => 
+  2 => 
   array (
     'slug' => 'iot-dados-agua-assembleia-condominio-rateio-transparencia',
     'title' => 'Como usar dados de IoT para acabar com brigas de água na assembleia do condomínio',
@@ -19,7 +28,7 @@ return array (
     'readtime' => '6 min',
     'emoji' => '💧',
   ),
-  2 => 
+  3 => 
   array (
     'slug' => 'individualizacao-agua-condominio-medicao-por-unidade-iot',
     'title' => 'Individualização de Água no Condomínio: Como Medir o Consumo por Unidade com IoT',
@@ -28,7 +37,7 @@ return array (
     'readtime' => '6 min',
     'emoji' => '💧',
   ),
-  3 => 
+  4 => 
   array (
     'slug' => 'monitoramento-reservatorio-sem-subir-telhado-sensores-alertas-painel-sindicos',
     'title' => 'Monitoramento de Reservatório Sem Subir no Telhado: Um Guia Passo a Passo para Síndicos',
@@ -37,7 +46,7 @@ return array (
     'readtime' => '6 min',
     'emoji' => '💧',
   ),
-  4 => 
+  5 => 
   array (
     'slug' => 'individualizacao-consumo-condominio-hidrometro-geral',
     'title' => 'Individualização de Consumo em Condomínios: Como Medir Cada Unidade com um Hidrômetro Geral',
