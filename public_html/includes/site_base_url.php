@@ -74,9 +74,10 @@ function aquaiot_site_base_url(): string
 /** Canonical e OG devem apontar para produção quando o pedido vem de homolog. */
 function aquaiot_site_canonical_base_url(): string
 {
-    // Homolog e www apontam para o domínio principal (o www redireciona 301 na Cloudflare).
-    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
-    if (aquaiot_is_staging_host() || str_starts_with($host, 'www.')) {
+    // Produção (com ou sem www, por http ou https) e homolog: sempre o endereço oficial em https.
+    // O www redireciona 301 na Cloudflare; sem isso o canonical saía em http:// quando o acesso era por http.
+    $host = preg_replace('/:\d+$/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''))); // sem a porta (":80" no acesso por http)
+    if (aquaiot_is_staging_host() || in_array($host, aquaiot_production_hosts(), true)) {
         return rtrim(SITE_URL, '/');
     }
     return aquaiot_site_base_url();

@@ -17,7 +17,7 @@ if (aquaiot_is_staging_host()) {
     exit;
 }
 
-$base = aquaiot_site_base_url();
+$base = aquaiot_site_canonical_base_url();
 
 echo "User-agent: *\n";
 echo "Disallow: /wp-admin/\n\n";

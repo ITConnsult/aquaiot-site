@@ -13,7 +13,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/site_base_url.php';
 
-$base_url = aquaiot_site_base_url();
+$base_url = aquaiot_site_canonical_base_url();
 $page_title = 'Página não encontrada — ' . SITE_NAME;
 $tw_css_href = tailwind_stylesheet_href() . '?v=' . tailwind_stylesheet_version();
 $wa_url = 'https://wa.me/' . WHATSAPP_NUMBER . '?text=' . WHATSAPP_MSG;
