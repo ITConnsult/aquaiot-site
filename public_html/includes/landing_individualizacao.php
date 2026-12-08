@@ -3,9 +3,6 @@
  * Landing — Individualização de consumo de água + app em tempo real.
  * Requer: section_badge(), wa_link(), svg_icon() (helpers).
  */
-$wa_indiv = wa_link(urlencode(
-    'Olá! Gostaria de um orçamento de individualização de consumo de água com monitoramento em tempo real para meu condomínio.'
-));
 ?>
 <!-- ══════════════════════ INDIVIDUALIZAÇÃO ══════════════════════ -->
 <section id="individualizacao" class="py-28 relative overflow-hidden" style="background:var(--navy-mid);">
@@ -115,9 +112,9 @@ $wa_indiv = wa_link(urlencode(
         Ideal para condomínios que querem encerrar o debate do rateio com dados reais — mesmo mantendo um único hidrômetro junto à concessionária.
       </p>
       <div class="flex flex-wrap justify-center gap-4">
-        <a href="<?= $wa_indiv ?>" target="_blank" rel="noopener noreferrer"
+        <a href="/orcamento/?servico=agua"
            class="btn-primary inline-flex items-center gap-2" data-track="cta_individualizacao_orcamento">
-          <?= svg_icon('whatsapp', 'w-5 h-5') ?> Solicitar orçamento de individualização
+          Orçamento de individualização em 1 minuto
         </a>
         <a href="/blog/individualizacao-consumo-agua-hidrometro-unico-condominio/"
            class="btn-outline inline-flex items-center gap-2" data-track="cta_individualizacao_blog">

@@ -33,6 +33,14 @@ $canonical  = $SITE_URL . '/solucoes/' . ($slug !== '' ? $slug . '/' : '');
 $seoTitle   = ($meta['seo_title'] ?? $meta['title']) . ' | AquaIOT';
 $waMsg      = $meta['wa_msg'] ?? 'Olá! Quero saber mais sobre o AquaIOT para o meu condomínio.';
 $waUrl      = 'https://wa.me/' . $WA_NUMBER . '?text=' . rawurlencode($waMsg);
+// Serviço já marcado no orçamento rápido, conforme a página.
+$orcServ    = [
+    'individualizacao-de-agua-em-condominio' => 'agua',
+    'medidor-de-agua-individual-nb-iot'      => 'agua',
+    'monitoramento-de-reservatorio'          => 'reservatorio',
+    'monitoramento-de-bombas-dagua'          => 'bombas',
+][$slug] ?? '';
+$orcUrl     = '/orcamento/' . ($orcServ !== '' ? '?servico=' . $orcServ : '');
 $ogImage    = $SITE_URL . '/image/og-image.png';
 $outros     = array_filter(aquaiot_servicos(), static fn (array $s): bool => $s['slug'] !== $slug);
 $j          = static fn ($v): string => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -206,7 +214,7 @@ table.ficha td{color:var(--white);font-weight:600}
     <h1><?= htmlspecialchars($meta['title']) ?></h1>
     <p class="lead"><?= htmlspecialchars($meta['lead']) ?></p>
     <div class="acoes">
-      <a class="btn" href="<?= htmlspecialchars($waUrl) ?>" target="_blank" rel="noopener">Pedir orçamento pelo WhatsApp</a>
+      <a class="btn" href="<?= htmlspecialchars($orcUrl) ?>">Orçamento em 1 minuto</a>
       <a class="btn sec" href="/#planos">Ver planos</a>
     </div>
   </section>
@@ -229,8 +237,11 @@ table.ficha td{color:var(--white);font-weight:600}
 
       <section class="cta">
         <h2>Vamos avaliar o seu condomínio?</h2>
-        <p>Conte quantas torres e unidades o prédio tem. A gente responde com o projeto e o orçamento.</p>
-        <a class="btn" href="<?= htmlspecialchars($waUrl) ?>" target="_blank" rel="noopener">Falar no WhatsApp · (48) 99862-4844</a>
+        <p>Responda 4 perguntas rápidas, veja a mensalidade aproximada e receba o orçamento pelo WhatsApp.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
+          <a class="btn" href="<?= htmlspecialchars($orcUrl) ?>">Fazer orçamento em 1 minuto</a>
+          <a class="btn sec" href="<?= htmlspecialchars($waUrl) ?>" target="_blank" rel="noopener">WhatsApp · (48) 99862-4844</a>
+        </div>
       </section>
     </article>
 

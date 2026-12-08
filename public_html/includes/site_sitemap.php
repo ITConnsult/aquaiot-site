@@ -14,6 +14,7 @@ function aquaiot_site_sitemap_core_entries(): array
 {
     return [
         ['path' => '/', 'changefreq' => 'weekly', 'priority' => '1.0', 'lastmod' => null],
+        ['path' => '/orcamento/', 'changefreq' => 'monthly', 'priority' => '0.8', 'lastmod' => null],
         ['path' => '/privacidade.php', 'changefreq' => 'yearly', 'priority' => '0.3', 'lastmod' => null],
         ...aquaiot_site_sitemap_solucoes_entries(),
     ];

@@ -37,9 +37,7 @@ $nav_secondary = [
 
     <div class="navbar-actions">
       <a href="/aquaiot-v2/login.php" class="navbar-btn-portal">Portal</a>
-      <a href="<?= wa_link() ?>" target="_blank" rel="noopener noreferrer" class="navbar-btn-cta">
-        <?= svg_icon('whatsapp', 'w-4 h-4') ?> Orçamento
-      </a>
+      <a href="/orcamento/" class="navbar-btn-cta" data-track="cta_nav_orcamento">Orçamento</a>
     </div>
 
     <button type="button" id="menu-btn" class="navbar-menu-btn" aria-label="Abrir menu"
@@ -68,9 +66,9 @@ $nav_secondary = [
       <a href="<?= htmlspecialchars($privacy_url, ENT_QUOTES, 'UTF-8') ?>" class="text-gray-400 py-2 text-sm"
          onclick="document.getElementById('mobile-menu').classList.remove('open')">Política de privacidade</a>
 
-      <a href="<?= wa_link() ?>" target="_blank" rel="noopener noreferrer"
+      <a href="/orcamento/"
          class="text-center py-3 rounded-full font-semibold text-white mt-5"
-         style="background:linear-gradient(135deg,#00d4ff,#1a5cad);">Fale Conosco</a>
+         style="background:linear-gradient(135deg,#00d4ff,#1a5cad);">Pedir orçamento</a>
     </div>
   </div>
 </nav>
@@ -127,9 +125,8 @@ $nav_secondary = [
         </p>
 
         <div class="flex flex-wrap gap-4 mb-6">
-          <a href="<?= wa_link(urlencode('Olá! Gostaria de um orçamento para meu condomínio.')) ?>"
-             target="_blank" rel="noopener noreferrer" class="btn-primary" data-track="cta_hero_orcamento">
-            <?= svg_icon('whatsapp', 'w-5 h-5') ?> Solicitar orçamento grátis
+          <a href="/orcamento/" class="btn-primary" data-track="cta_hero_orcamento">
+            Orçamento grátis em 1 minuto
           </a>
           <a href="#planos" class="btn-outline" data-track="cta_hero_planos">
             Ver planos <?= svg_icon('chevron-down', 'w-4 h-4') ?>

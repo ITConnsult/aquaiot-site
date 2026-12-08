@@ -40,3 +40,6 @@ public_html/public/.user.ini
 # App Expo (grande; fica fora deste repositório) e backups de deploy
 mobile/
 deploy/backup-deploy-*/
+
+# Pedidos do orçamento rápido (dados de clientes; gerado em runtime)
+public_html/data/orcamentos/

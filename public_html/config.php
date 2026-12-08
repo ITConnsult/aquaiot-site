@@ -32,6 +32,12 @@ define('WHATSAPP_MSG',     urlencode('Olá! Gostaria de saber mais sobre o siste
 define('EMAIL_CONTACT',    'comercial@aquaiot.com.br');
 define('PHONE_DISPLAY',    '(48) 99862-4844');
 
+// Orçamento rápido (/orcamento/): mensalidade aproximada por medidor de água (R$/mês).
+// Instalação só após visita técnica; o valor final é confirmado no contato.
+define('ORCAMENTO_VALOR_MEDIDOR', 6.00);
+// Só mostra a mensalidade por medidor acima deste número de medidores; até ele é sob consulta.
+define('ORCAMENTO_MEDIDORES_MINIMO', 12);
+
 // Presenças oficiais (sameAs dos dados estruturados, rodapé e páginas). Vazio = não aparece.
 define('PLAY_STORE_URL',   'https://play.google.com/store/apps/details?id=br.com.aquaiot.app');
 define('SOCIAL_INSTAGRAM', 'https://www.instagram.com/aqua.iot/');

@@ -66,7 +66,7 @@ function landing_plan_items_no(array $plan, int $max = 4): array
             <?php endif; ?>
             <p class="plan-note"><?= htmlspecialchars($plan_indiv['note']) ?></p>
           </div>
-          <a href="<?= wa_link($plan_indiv['wa_msg']) ?>" target="_blank" rel="noopener noreferrer"
+          <a href="/orcamento/?servico=agua"
              class="plan-cta plan-cta--solid plan-cta--green" data-track="cta_plano_individualizacao">
             Solicitar orçamento
           </a>
@@ -130,7 +130,7 @@ function landing_plan_items_no(array $plan, int $max = 4): array
         </ul>
         <?php endif; ?>
 
-        <a href="<?= wa_link($plan['wa_msg']) ?>" target="_blank" rel="noopener noreferrer"
+        <a href="/orcamento/?servico=reservatorio,bombas"
            class="plan-cta<?= $isFeatured ? ' plan-cta--solid' : ' plan-cta--outline' ?>"
            style="<?= landing_plan_cta_style($plan, false) ?>" data-track="cta_plano_<?= htmlspecialchars(preg_replace('/\W+/', '_', strtolower($plan['name'])), ENT_QUOTES, 'UTF-8') ?>">
           Solicitar orçamento

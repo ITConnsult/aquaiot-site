@@ -237,11 +237,10 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,26,46,.95);backdrop-filt
       <p style="color:var(--gray);font-size:.88rem;margin-bottom:1.2rem">
         Monitoramento em tempo real, alertas automáticos e análise IA de faturas.<br>Instalação em até 3 dias, sem obras.
       </p>
-      <a href="https://wa.me/<?= $WA_NUMBER ?>?text=<?= urlencode('Olá! Li o artigo "' . $meta['title'] . '" e quero saber mais sobre o AquaIOT.') ?>"
-         target="_blank" rel="noopener"
+      <a href="/orcamento/"
          class="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm"
          style="background:linear-gradient(135deg,#00d4ff,#1a5cad);color:#fff;box-shadow:0 8px 24px rgba(0,212,255,.25)">
-        Solicitar Orçamento pelo WhatsApp
+        Fazer orçamento em 1 minuto
       </a>
     </div>
   </article>
