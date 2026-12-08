@@ -82,7 +82,7 @@ $corpo = ($atualizacao ? 'Pedido ATUALIZADO pelo cliente' : 'Novo pedido de orç
     . 'Recebido em ' . $agora->format('d/m/Y H:i') . ' · página: ' . ($d['origem'] !== '' ? $d['origem'] : '/orcamento/') . "\n"
     . "Registrado quando o cliente chegou à tela de resumo; ele pode ou não ter enviado pelo WhatsApp.\n";
 $assunto = ($atualizacao ? '[Atualizado] ' : '') . 'Orçamento pelo site: ' . ($d['condominio'] !== '' ? $d['condominio'] : $d['nome']) . ' (' . (int) $d['aptos'] . ' aptos)';
-$enviou = aquaiot_contact_send_mail(EMAIL_CONTACT, $assunto, $corpo, $d['email'] !== '' ? $d['email'] : EMAIL_CONTACT);
+$enviou = aquaiot_contact_send_mail(EMAIL_CONTACT, $assunto, $corpo, $d['email'] !== '' ? $d['email'] : EMAIL_CONTACT, defined('ORCAMENTO_EMAIL_COPIA') ? (array) ORCAMENTO_EMAIL_COPIA : []);
 
 if (! $gravou && ! $enviou) {
     $responder(500, false, 'Não foi possível registrar. Siga pelo WhatsApp.');

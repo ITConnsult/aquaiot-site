@@ -7,8 +7,10 @@ declare(strict_types=1);
 /**
  * @return bool true se aceite pelo servidor de mail
  */
-function aquaiot_contact_send_mail(string $to, string $subject, string $plainBody, string $replyToEmail): bool
+/** @param list<string> $cc cópias (opcional) */
+function aquaiot_contact_send_mail(string $to, string $subject, string $plainBody, string $replyToEmail, array $cc = []): bool
 {
+    $cc = array_values(array_filter($cc, static fn ($e) => is_string($e) && filter_var($e, FILTER_VALIDATE_EMAIL) && strcasecmp($e, $to) !== 0));
     $from = defined('SITE_MAIL_FROM') ? SITE_MAIL_FROM : 'site@aquaiot.com.br';
     $fromName = defined('SITE_MAIL_FROM_NAME') ? SITE_MAIL_FROM_NAME : (defined('SITE_NAME') ? SITE_NAME : 'AquaIOT');
 
@@ -33,6 +35,9 @@ function aquaiot_contact_send_mail(string $to, string $subject, string $plainBod
             $mail->CharSet = 'UTF-8';
             $mail->setFrom($from, $fromName);
             $mail->addAddress($to);
+            foreach ($cc as $c) {
+                $mail->addCC($c);
+            }
             $mail->addReplyTo($replyToEmail);
             $mail->isHTML(false);
             $mail->Subject = $subject;
@@ -48,6 +53,7 @@ function aquaiot_contact_send_mail(string $to, string $subject, string $plainBod
     $headers = implode("\r\n", [
         'From: ' . $fromName . ' <' . $from . '>',
         'Reply-To: ' . $replyToEmail,
+        ...($cc !== [] ? ['Cc: ' . implode(', ', $cc)] : []),
         'Content-Type: text/plain; charset=UTF-8',
         'X-Mailer: AquaIOT-Site/2.0',
     ]);

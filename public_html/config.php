@@ -34,6 +34,8 @@ define('PHONE_DISPLAY',    '(48) 99862-4844');
 
 // Orçamento rápido (/orcamento/): mensalidade aproximada por medidor de água (R$/mês).
 // Instalação só após visita técnica; o valor final é confirmado no contato.
+// Cópia do e-mail de cada pedido do orçamento rápido (/orcamento/), além do EMAIL_CONTACT.
+define('ORCAMENTO_EMAIL_COPIA', ['l.oliveira@itconnsult.com.br']);
 define('ORCAMENTO_VALOR_MEDIDOR', 6.00);
 // Só mostra a mensalidade por medidor acima deste número de medidores; até ele é sob consulta.
 define('ORCAMENTO_MEDIDORES_MINIMO', 12);
