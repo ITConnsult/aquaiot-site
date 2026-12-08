@@ -2,7 +2,8 @@
 /**
  * AquaIOT — Orçamento rápido (/orcamento/).
  * Assistente em etapas: coleta o que o comercial precisa, mostra a mensalidade aproximada
- * (só água; instalação após visita técnica), registra o pedido e abre o WhatsApp com o resumo.
+ * (só água; instalação após visita técnica). O pedido é registrado ao chegar no resumo
+ * (painel + e-mail) e o botão abre o WhatsApp com o resumo.
  * ?servico=agua|gas|reservatorio|bombas (ou vários, separados por vírgula) já deixa os serviços marcados.
  */
 declare(strict_types=1);
@@ -426,7 +427,7 @@ input.txt:focus,.op:focus-visible,.btn:focus-visible{outline:2px solid var(--cya
     $('#voltar').style.visibility = n > 1 ? 'visible' : 'hidden';
     $('#avancar').classList.toggle('oculto', n === TOTAL);
     $('#avancar').textContent = n === TOTAL - 1 ? 'Ver resultado' : 'Continuar';
-    if (n === TOTAL) montarResultado();
+    if (n === TOTAL) { montarResultado(); registrar(); }
     erro.textContent = '';
     var topo = $('.barra').getBoundingClientRect().top + window.scrollY - 12;
     if (window.scrollY > topo) window.scrollTo({ top: topo, behavior: 'smooth' });
@@ -441,20 +442,32 @@ input.txt:focus,.op:focus-visible,.btn:focus-visible{outline:2px solid var(--cya
   });
   $('#voltar').addEventListener('click', function () { if (etapa > 1) ir(etapa - 1); });
 
+  // Registra o pedido ao chegar no resumo. Se o cliente voltar e mudar algo, reenvia com o
+  // mesmo protocolo (o servidor trata como atualização).
+  function registrar() {
+    var d = dados(), p = protocolo(), assin = JSON.stringify(d);
+    if (assin === enviado) return;
+    var fd = new FormData();
+    Object.keys(d).forEach(function (k) {
+      if (Array.isArray(d[k])) d[k].forEach(function (v) { fd.append(k + '[]', v); }); else fd.append(k, d[k]);
+    });
+    fd.append('protocolo', p); fd.append('csrf', C.csrf); fd.append('origem', document.referrer ? new URL(document.referrer).pathname : '');
+    fd.append('website', form.website.value);
+    var primeiro = !enviado;
+    enviado = assin;
+    try {
+      fetch('/orcamento/enviar.php', { method: 'POST', body: fd, keepalive: true, credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok && r.status !== 429) enviado = false; })
+        .catch(function () { enviado = false; });
+    } catch (e) { enviado = false; }
+    if (primeiro) ev('generate_lead', { event_category: 'conversao', event_label: 'orcamento_rapido', value: (estimativa(d) || {}).valor || 0, currency: 'BRL' });
+  }
+
   $('#enviar').addEventListener('click', function () {
-    var d = dados(), p = protocolo(), btn = this;
-    var url = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(mensagem(d, p));
-    if (!enviado) {
-      var fd = new FormData();
-      Object.keys(d).forEach(function (k) {
-        if (Array.isArray(d[k])) d[k].forEach(function (v) { fd.append(k + '[]', v); }); else fd.append(k, d[k]);
-      });
-      fd.append('protocolo', p); fd.append('csrf', C.csrf); fd.append('origem', document.referrer ? new URL(document.referrer).pathname : '');
-      fd.append('website', form.website.value);
-      try { fetch('/orcamento/enviar.php', { method: 'POST', body: fd, keepalive: true, credentials: 'same-origin' }); } catch (e) {}
-      enviado = true;
-      ev('generate_lead', { event_category: 'conversao', event_label: 'orcamento_rapido', value: (estimativa(d) || {}).valor || 0, currency: 'BRL' });
-    }
+    var d = dados(), btn = this;
+    var url = 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent(mensagem(d, protocolo()));
+    registrar(); // garante o registro se o envio ao chegar no resumo falhou
+    ev('orcamento_whatsapp', { event_category: 'conversao', event_label: 'orcamento_rapido' });
     btn.disabled = true;
     setTimeout(function () { btn.disabled = false; }, 2500);
     window.location.href = url;
