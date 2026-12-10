@@ -1,7 +1,8 @@
 <?php
 $meta = [
   'title'       => 'Falta d\'água no condomínio: causas, responsabilidades e como evitar de vez',
-  'description' => 'Descubra as principais causas da falta d\'água em condomínios, quem é legalmente responsável quando isso acontece e como o monitoramento em tempo real resolve o problema definitivamente.',
+  'seo_title'   => 'Falta d\'água no condomínio: causas e quem é o responsável',
+  'description' => 'Por que falta água no prédio, quando a culpa é do síndico ou da concessionária, quanto custa uma crise e o checklist para não acontecer de novo.',
   'slug'        => 'falta-dagua-no-condominio',
   'date'        => '2026-03-17',
   'date_fmt'    => '17 de março de 2026',

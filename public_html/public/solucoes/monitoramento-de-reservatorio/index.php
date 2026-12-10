@@ -2,9 +2,9 @@
 require_once __DIR__ . '/../includes/icones.php';
 $meta = [
     'slug'        => 'monitoramento-de-reservatorio',
-    'title'       => 'Monitoramento de reservatório de água: o nível da caixa no celular, com alerta antes de faltar',
-    'seo_title'   => 'Monitoramento de reservatório de água para condomínios',
-    'description' => 'Sensor de nível nos reservatórios superior e inferior, nível em tempo real no app e alertas por notificação e WhatsApp antes da falta d\'água, de transbordamento e de vazamento noturno.',
+    'title'       => 'Monitoramento de caixa d\'água e reservatório: o nível no celular, com alerta antes de faltar',
+    'seo_title'   => 'Monitoramento de caixa d\'água para condomínios',
+    'description' => 'Nível dos reservatórios superior e inferior no app e alerta no celular antes de faltar água, transbordar ou vazar à noite. Sem subir no telhado.',
     'kicker'      => 'Reservatórios',
     'service'     => 'Monitoramento remoto de reservatórios de água',
     'lead'        => 'Trocamos a boia e a vistoria no telhado por sensores de nível ligados à internet. O síndico e o zelador veem quanto há em cada reservatório a qualquer hora e recebem um aviso antes de o prédio ficar sem água.',

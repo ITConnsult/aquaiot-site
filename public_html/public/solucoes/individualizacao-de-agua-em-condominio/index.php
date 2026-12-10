@@ -3,8 +3,9 @@ require_once __DIR__ . '/../includes/icones.php';
 $meta = [
     'slug'        => 'individualizacao-de-agua-em-condominio',
     'title'       => 'Individualização de água em condomínio: cada apartamento paga o que consome',
-    'seo_title'   => 'Individualização de água em condomínio',
-    'description' => 'Medição individual de água por apartamento com leitura remota, extrato por unidade e app para síndico e moradores. Funciona mesmo com um único hidrômetro da concessionária.',
+    'seo_title'   => 'Individualização de água em condomínio: medição por unidade',
+    'seo_marca'   => false,
+    'description' => 'Medição de água por apartamento com leitura remota e extrato no app, mesmo com um só hidrômetro. Veja como funciona e o que diz a Lei 13.312/2016.',
     'kicker'      => 'Individualização de consumo',
     'service'     => 'Individualização de consumo de água em condomínios',
     'lead'        => 'Instalamos um medidor em cada unidade, as leituras chegam sozinhas na plataforma e o condomínio passa a ratear a conta pelo volume que cada apartamento realmente usou. Sem leiturista, sem planilha e sem briga em assembleia.',

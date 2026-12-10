@@ -18,8 +18,8 @@ $artigos = aquaiot_blog_artigos();
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blog AquaIOT — Gestão de Água para Condomínios</title>
-<meta name="description" content="Artigos sobre monitoramento de reservatórios, detecção de vazamentos, gestão de bombas e economia de água em condomínios. Dicas práticas para síndicos.">
+<title>Blog AquaIOT: gestão de água para síndicos</title>
+<meta name="description" content="Guias práticos para síndicos e administradoras sobre caixa d'água, vazamentos, bombas, individualização e conta de água no condomínio.">
 <meta name="robots" content="<?= htmlspecialchars($seo_robots, ENT_QUOTES, 'UTF-8') ?>">
 <link rel="canonical" href="<?= $SITE_URL ?>/blog/">
 <meta property="og:type"        content="website">

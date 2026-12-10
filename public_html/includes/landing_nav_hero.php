@@ -136,7 +136,7 @@ $nav_secondary = [
           </a>
         </div>
         <p class="text-sm mb-6" style="color:var(--gray-muted);">
-          <span style="color:var(--cyan);font-weight:600;">Resposta em até 1 dia útil</span> · visita técnica em Santa Catarina · sem compromisso
+          <span style="color:var(--cyan);font-weight:600;">Resposta em até 1 dia útil</span> · visita técnica em Santa Catarina e outros estados · sem compromisso
         </p>
 
         <!-- Badge ANATEL -->

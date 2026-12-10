@@ -3,8 +3,8 @@ require_once __DIR__ . '/../includes/icones.php';
 $meta = [
     'slug'        => 'medidor-de-agua-individual-nb-iot',
     'title'       => 'Medidor de água individual NB-IoT: leitura remota sem cabos e sem gateway',
-    'seo_title'   => 'Medidor de água individual NB-IoT — ficha técnica',
-    'description' => 'Hidrômetro volumétrico com módulo NB-IoT/LTE-M para medição individual em condomínios: leituras hora a hora, envio pela rede celular, bateria de até 10 anos e IP68. Ficha técnica e dimensões.',
+    'seo_title'   => 'Medidor de água individual NB-IoT: ficha técnica',
+    'description' => 'Hidrômetro com módulo NB-IoT/LTE-M: leitura hora a hora pela rede celular, sem gateway, bateria de até 10 anos e IP68. Ficha técnica e dimensões.',
     'kicker'      => 'Medidor e ficha técnica',
     'service'     => 'Medidor de água individual com telemetria NB-IoT',
     'lead'        => 'O medidor que usamos na individualização é um hidrômetro volumétrico com um módulo de comunicação celular acoplado. Ele mede, guarda as leituras de hora em hora e envia tudo para a plataforma, sem fio, sem gateway e sem leiturista.',

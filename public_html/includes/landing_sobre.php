@@ -36,7 +36,7 @@
       <div class="grid grid-cols-2 gap-5 reveal-right">
         <?php
         $about_cards = [
-          ['value' => '+80',  'desc' => 'Condomínios atendidos em Santa Catarina'],
+          ['value' => '+80',  'desc' => 'Condomínios atendidos'],
           ['value' => '24/7', 'desc' => 'Monitoramento contínuo sem interrupções'],
           ['value' => 'IOT',  'desc' => 'Tecnologia de ponta em internet das coisas'],
           ['value' => 'SC',   'desc' => 'Empresa catarinense com suporte local'],

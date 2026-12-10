@@ -69,7 +69,7 @@ foreach (glob(__DIR__ . '/image/tron*.{png,webp}', GLOB_BRACE) ?: [] as $tron_fs
 }
 
 // SEO Meta dinâmica
-$page_title = SITE_NAME . ' — ' . SITE_TAGLINE;
+$page_title = SITE_NAME . ' | ' . SITE_TAGLINE;
 $canonical  = $base_url . '/';
 ?>
 <!DOCTYPE html>
@@ -113,7 +113,6 @@ $canonical  = $base_url . '/';
   <!-- SEO Primary -->
   <title><?= htmlspecialchars($page_title) ?></title>
   <meta name="description" content="<?= htmlspecialchars(SITE_DESCRIPTION) ?>" />
-  <meta name="keywords"    content="telemetria água condomínio, monitoramento reservatório, controle bomba d'água, IoT condomínio, nível reservatório tempo real, gestão hídrica, análise IA fatura água, inteligência artificial condomínio, AquaIOT, Santa Catarina, Florianópolis, Joinville, Blumenau, Balneário Camboriú, Itajaí, São José, Palhoça, Chapecó, Criciúma, síndico, zelador condomínio" />
   <meta name="author"      content="AquaIOT" />
   <meta name="robots"      content="<?= htmlspecialchars($seo_robots, ENT_QUOTES, 'UTF-8') ?>" />
   <meta name="theme-color" content="#0b1a2e" />

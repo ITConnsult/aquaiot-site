@@ -1,7 +1,8 @@
 <?php
 $meta = [
   'title'       => 'Bomba d\'água para condomínio: custos, tipos e como evitar troca emergencial',
-  'description' => 'Entenda quanto custa trocar a bomba d\'água de um condomínio, por que elas quebram antes do tempo e como o monitoramento em tempo real previne falhas e reduz custos de manutenção.',
+  'seo_title'   => 'Bomba d\'água para condomínio: quanto custa e por que quebra',
+  'description' => 'A bomba custa de R$ 800 a R$ 6.000, mais a instalação. Veja preços por potência, sinais de sobrecarga e como evitar a troca de emergência.',
   'slug'        => 'bomba-dagua-condominio',
   'date'        => '2026-03-24',
   'date_fmt'    => '24 de março de 2026',

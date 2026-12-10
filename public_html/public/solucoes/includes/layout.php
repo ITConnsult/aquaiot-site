@@ -6,6 +6,7 @@
  * $meta = [
  *   'title'    => título da página (H1 e <title>),
  *   'seo_title'=> opcional, <title> diferente do H1,
+ *   'seo_marca'=> opcional, false tira o " | AquaIOT" do <title> (quando passa de 60 caracteres),
  *   'description' => meta description,
  *   'slug'     => '' para o hub /solucoes/ ou 'individualizacao-de-agua-em-condominio',
  *   'kicker'   => selo acima do H1,
@@ -30,7 +31,7 @@ $seo_robots = aquaiot_seo_robots_content();
 $WA_NUMBER  = '5548998624844';
 $slug       = (string) ($meta['slug'] ?? '');
 $canonical  = $SITE_URL . '/solucoes/' . ($slug !== '' ? $slug . '/' : '');
-$seoTitle   = ($meta['seo_title'] ?? $meta['title']) . ' | AquaIOT';
+$seoTitle   = ($meta['seo_title'] ?? $meta['title']) . (($meta['seo_marca'] ?? true) ? ' | AquaIOT' : '');
 $waMsg      = $meta['wa_msg'] ?? 'Olá! Quero saber mais sobre o AquaIOT para o meu condomínio.';
 $waUrl      = 'https://wa.me/' . $WA_NUMBER . '?text=' . rawurlencode($waMsg);
 // Serviço já marcado no orçamento rápido, conforme a página.
@@ -278,7 +279,7 @@ table.ficha td{color:var(--white);font-weight:600}
       <a href="/privacidade.php">Privacidade</a>
       <a href="/#contato">Contato</a>
     </nav>
-    <p>© <?= date('Y') ?> AquaIOT · Santa Catarina, Brasil</p>
+    <p>© <?= date('Y') ?> AquaIOT · São José (SC), Brasil</p>
   </div>
 </footer>
 </body>

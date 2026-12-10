@@ -22,9 +22,9 @@ $meta = array (
     ),
     2 => 
     array (
-      'slug' => 'individualizacao-consumo-condominio-hidrometro-geral',
-      'title' => 'Individualização de Consumo em Condomínios: Como Medir Cada Unidade com um Hidrômetro Geral',
-      'desc' => 'Saiba como funciona a individualização de consumo em condomínios com hidrômetro geral, evite rateio injusto e conheça a solução com tecnologia AquaIOT.',
+      'slug' => 'assembleia-condominio-agua-dados-sindico',
+      'title' => 'Assembleia do condomínio: como apresentar consumo de água com dados (e ganhar credibilidade)',
+      'desc' => 'O que levar à assembleia, ordem da fala e erros que minam a confiança.',
     ),
   ),
   'faq' => 

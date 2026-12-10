@@ -67,6 +67,9 @@ function aquaiot_blog_article_lastmod(string $indexPath): string
 {
     if (is_readable($indexPath)) {
         $content = file_get_contents($indexPath);
+        if ($content !== false && preg_match("/'updated'\s*=>\s*'(\d{4}-\d{2}-\d{2})'/", $content, $m)) {
+            return $m[1]; // artigo revisado depois de publicado
+        }
         if ($content !== false && preg_match("/'date'\s*=>\s*'(\d{4}-\d{2}-\d{2})'/", $content, $m)) {
             return $m[1];
         }

@@ -1,9 +1,11 @@
 <?php
 $meta = [
   'title'       => 'Individualização de consumo de água: quando o condomínio só tem um hidrômetro para todos',
-  'description' => 'Por que o rateio com medidor único gera conflito, como levar transparência à assembleia e como a individualização por unidade funciona — com leitura e gestão integradas na AquaIOT.',
+  'seo_title'   => 'Individualização de água em condomínio: guia para síndicos',
+  'description' => 'Como medir o consumo de cada apartamento quando o prédio tem um só hidrômetro, o que diz a Lei 13.312/2016 e como aprovar a mudança em assembleia.',
   'slug'        => 'individualizacao-consumo-agua-hidrometro-unico-condominio',
   'date'        => '2026-05-10',
+  'updated'     => '2026-12-10',
   'date_fmt'    => '10 de maio de 2026',
   'readtime'    => '8 min',
   'faq'         => [
@@ -61,6 +63,11 @@ ob_start();
   <li style="margin-bottom:.5rem"><strong>Operação:</strong> leituras automáticas ou assistidas, exportação para administradora e <a href="/blog/assembleia-condominio-agua-dados-sindico/">relatórios para assembleia</a>.</li>
 </ol>
 
+<h2>O que diz a Lei 13.312/2016</h2>
+<p>
+  Para edificações novas, a <strong>Lei nº 13.312/2016</strong> tornou obrigatória a medição individualizada nos condomínios construídos depois da sua vigência, em julho de 2021. Para prédios mais antigos, a individualização é uma decisão do condomínio, normalmente aprovada em assembleia. Vale conferir também se há regra própria no seu município ou estado.
+</p>
+
 <h2>Assembleia: o que deixar claro antes de votar</h2>
 <p>
   Para evitar judicialização interna, convém constar: critério de rateio da fatura da concessionária, tratamento de unidades vazias, prazo de contestação de leitura, responsabilidade por medidor danificado e política de áreas comuns. Quem apresenta o pacote com <strong>números e simulação de conta</strong> costuma levar a deliberação — ver o roteiro no artigo sobre assembleia e dados.
@@ -71,7 +78,15 @@ ob_start();
   O hidrômetro único da rua continua sendo a referência da concessionária: o condomínio paga o total e <strong>reparte internamente</strong>. Se houver suspeita de cobrança incorreta no volume total, os dados do medidor geral e o histórico ainda ajudam na argumentação — tema do artigo sobre <a href="/blog/fatura-agua-cobrada-errada/">fatura cobrada errada</a>.
 </p>
 
+<h2>O que esperar depois de individualizar</h2>
+<p>
+  Quando cada morador vê o próprio consumo e paga por ele, a tendência natural é reduzir o desperdício. Para o síndico, o ganho também é de gestão: menos conflito sobre rateio, dados confiáveis para levar à assembleia e decisões baseadas em medição, não em estimativa.
+</p>
+
 <h2>Próximo passo</h2>
+<p>
+  Quer medir o consumo de cada apartamento no seu condomínio? Veja como a AquaIOT faz a <a href="/solucoes/individualizacao-de-agua-em-condominio/">individualização de água em condomínio</a>.
+</p>
 <p>
   Se o seu condomínio ainda está no modelo “um relógio para todos”, a individualização é um projeto de governança tanto quanto de engenharia. Fale com a AquaIOT pelo WhatsApp: descreva número de torres/unidades e se já existe monitoramento de reservatório — montamos uma proposta alinhada à realidade do seu edifício.
 </p>

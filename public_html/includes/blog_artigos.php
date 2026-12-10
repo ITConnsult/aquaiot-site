@@ -86,5 +86,9 @@ function aquaiot_blog_artigos(): array
       );
     }
     
-    return $artigos;
+    // Artigos que viraram redirecionamento (301) saem das listas, mesmo que o painel regere o índice.
+    require_once __DIR__ . '/blog_sitemap.php';
+    $blog = dirname(__DIR__) . '/public/blog/';
+
+    return array_values(array_filter($artigos, static fn ($a) => ! aquaiot_blog_is_redirect($blog . $a['slug'] . '/index.php')));
 }

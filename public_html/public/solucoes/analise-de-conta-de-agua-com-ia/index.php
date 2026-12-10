@@ -3,11 +3,11 @@ require_once __DIR__ . '/../includes/icones.php';
 $meta = [
     'slug'        => 'analise-de-conta-de-agua-com-ia',
     'title'       => 'Análise da conta de água com inteligência artificial: descubra se a cobrança está certa',
-    'seo_title'   => 'Análise da conta de água com IA para condomínios',
-    'description' => 'Envie a foto ou o PDF da fatura da concessionária: a IA lê os valores, compara com o consumo medido pelos sensores, aponta divergências e risco de vazamento e monta os extratos por apartamento.',
+    'seo_title'   => 'Análise da conta de água do condomínio com IA',
+    'description' => 'Envie a foto ou o PDF da fatura da CASAN, Sabesp ou outra concessionária: a IA compara com o consumo medido e aponta cobrança errada.',
     'kicker'      => 'Inteligência artificial',
     'service'     => 'Análise de faturas de água com inteligência artificial',
-    'lead'        => 'A fatura da concessionária costuma ser aceita sem conferência. Com a AquaIOT, a conta é lida pela IA e comparada com o que os sensores do prédio realmente mediram, e o síndico fica sabendo quando algo não bate.',
+    'lead'        => 'A fatura da concessionária costuma ser aceita sem conferência. Com a AquaIOT, a conta da CASAN, Sabesp, Copasa, Cagece, SAAE ou de outra concessionária é lida pela IA e comparada com o que os sensores do prédio realmente mediram, e o síndico fica sabendo quando algo não bate.',
     'wa_msg'      => 'Olá! Quero saber mais sobre a análise da conta de água com IA da AquaIOT.',
     'faq'         => [
         ['q' => 'Como envio a conta?',

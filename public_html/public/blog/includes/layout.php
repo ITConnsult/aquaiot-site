@@ -5,6 +5,7 @@
  *
  * $meta = [
  *   'title'       => string,
+ *   'seo_title'   => string,   // opcional: <title> completo (até 60 caracteres), diferente do H1
  *   'description' => string,
  *   'slug'        => string,   // ex: 'como-monitorar-reservatorio-condominio'
  *   'date'        => string,   // ex: '2026-03-10'
@@ -39,7 +40,7 @@ $date_mod     = max($date_mod, $meta['date']);
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= htmlspecialchars($meta['title']) ?> | Blog AquaIOT</title>
+<title><?= htmlspecialchars($meta['seo_title'] ?? $meta['title'] . ' | Blog AquaIOT') ?></title>
 <meta name="description" content="<?= htmlspecialchars($meta['description']) ?>">
 <meta name="robots" content="<?= htmlspecialchars($seo_robots, ENT_QUOTES, 'UTF-8') ?>">
 <link rel="canonical" href="<?= $canonical ?>">
@@ -306,7 +307,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,26,46,.95);backdrop-filt
       <a href="/blog/" style="color:var(--gray);text-decoration:none">Blog</a>
       <a href="/#contato" style="color:var(--gray);text-decoration:none">Contato</a>
     </div>
-    <p style="font-size:.75rem">© <?= date('Y') ?> AquaIOT · Santa Catarina, Brasil</p>
+    <p style="font-size:.75rem">© <?= date('Y') ?> AquaIOT · São José (SC), Brasil</p>
   </div>
 </footer>
 

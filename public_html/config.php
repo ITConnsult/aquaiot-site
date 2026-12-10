@@ -6,8 +6,8 @@
 
 // ── INFORMAÇÕES DA EMPRESA ──────────────────────────────────────────────────
 define('SITE_NAME',        'AquaIOT');
-define('SITE_TAGLINE',     'Telemetria de Água para Condomínios Inteligentes');
-define('SITE_DESCRIPTION', 'Monitore reservatórios e bombas em tempo real. Individualização de consumo por apartamento com app. Análise IA de faturas. Controle total na palma da mão do síndico.');
+define('SITE_TAGLINE',     'Monitoramento de água para condomínios no Brasil');
+define('SITE_DESCRIPTION', "Nível da caixa d'água e bombas no celular, com alertas, individualização por apartamento e análise da conta de água com IA para condomínios.");
 define('SITE_URL',         'https://aquaiot.com.br');
 
 // ── URL PÚBLICA (SEO / Open Graph) ─────────────────────────────────────────
@@ -329,7 +329,7 @@ define('FAQ_ITEMS', serialize([
     ],
     [
         'q' => 'Como é o suporte técnico pós-instalação?',
-        'a' => 'Oferecemos suporte técnico via WhatsApp e plataforma web. A mensalidade inclui manutenção da plataforma, atualizações e suporte remoto. Para problemas de hardware, nossa equipe atende presencialmente em Santa Catarina.',
+        'a' => 'Oferecemos suporte técnico via WhatsApp e plataforma web. A mensalidade inclui manutenção da plataforma, atualizações e suporte remoto. Para problemas de hardware, nossa equipe atende presencialmente em Santa Catarina e em outros estados.',
     ],
     [
         'q' => 'Existe garantia nos equipamentos instalados?',
@@ -345,7 +345,7 @@ define('FAQ_ITEMS', serialize([
     ],
     [
         'q' => 'O sistema possui análise por Inteligência Artificial?',
-        'a' => 'Sim! O plano Completo inclui análise de faturas com IA. Basta enviar a fatura da concessionária (CAGECE, SAAE, COPASA, SABESP e outras) e a IA extrai automaticamente a tarifa por m³, compara o consumo cobrado com os dados reais do sensor, detecta divergências e sugere ações para reduzir custos. A análise é gerada pelo modelo Claude da Anthropic.',
+        'a' => 'Sim! O plano Completo inclui análise de faturas com IA. Basta enviar a fatura da concessionária (CASAN, SABESP, COPASA, CAGECE, SAAE e outras) e a IA extrai automaticamente a tarifa por m³, compara o consumo cobrado com os dados reais do sensor, detecta divergências e sugere ações para reduzir custos. A análise é gerada pelo modelo Claude da Anthropic.',
     ],
     [
         'q' => 'Os dados do condomínio ficam seguros na plataforma?',

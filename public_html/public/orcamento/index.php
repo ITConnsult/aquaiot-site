@@ -28,7 +28,7 @@ if (empty($_SESSION['orcamento_csrf'])) {
 $SITE_URL  = aquaiot_site_canonical_base_url();
 $canonical = $SITE_URL . '/orcamento/';
 $robots    = aquaiot_seo_robots_content();
-$titulo    = 'Orçamento rápido de individualização e monitoramento de água';
+$titulo    = 'Orçamento de monitoramento de água para condomínio';
 $descricao = 'Responda 5 perguntas rápidas sobre o seu condomínio, veja a mensalidade aproximada e receba o orçamento da AquaIOT pelo WhatsApp.';
 $opcoes    = aquaiot_orcamento_opcoes();
 $pre       = array_values(array_intersect(array_keys($opcoes['servicos']), explode(',', (string) ($_GET['servico'] ?? ''))));

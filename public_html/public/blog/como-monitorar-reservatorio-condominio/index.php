@@ -27,7 +27,7 @@ ob_start();
   Se você é síndico ou zelador, provavelmente já fez isso: subiu no telhado, olhou dentro da caixa d'água com uma lanterna e tentou estimar "quanto tem de água aí". É uma cena comum em condomínios de todo o Brasil — e completamente desnecessária em 2026.
 </p>
 <p>
-  O <strong>monitoramento de reservatório via telemetria</strong> permite acompanhar o nível exato da água — em porcentagem e em litros — diretamente pelo celular, a qualquer hora, de qualquer lugar. Sem vistorias manuais, sem surpresas.
+  O <strong>monitoramento de reservatório via telemetria</strong> permite acompanhar o nível exato da água — em porcentagem e em litros — diretamente pelo celular, a qualquer hora, de qualquer lugar. Sem vistorias manuais, sem surpresas. Veja como a AquaIOT faz o <a href="/solucoes/monitoramento-de-reservatorio/">monitoramento de caixa d'água para condomínios</a>.
 </p>
 
 <h2>Por que a vistoria manual é insuficiente</h2>
