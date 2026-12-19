@@ -56,7 +56,7 @@
   </url>
   <url>
     <loc>https://aquaiot.com.br/blog/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -101,6 +101,13 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image><image:loc>https://aquaiot.com.br/image/blog/como-monitorar-reservatorio-condominio.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://aquaiot.com.br/blog/consumo-de-agua-por-apartamento/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://aquaiot.com.br/image/blog/consumo-de-agua-por-apartamento.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://aquaiot.com.br/blog/falta-dagua-no-condominio/</loc>
