@@ -307,7 +307,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(11,26,46,.95);backdrop-filt
       <a href="/blog/" style="color:var(--gray);text-decoration:none">Blog</a>
       <a href="/#contato" style="color:var(--gray);text-decoration:none">Contato</a>
     </div>
-    <p style="font-size:.75rem">© <?= date('Y') ?> AquaIOT · São José (SC), Brasil</p>
+    <p style="font-size:.75rem">© <?= date('Y') ?> AquaIOT · Florianópolis (SC), Brasil<?php if (defined('COMPANY_CNPJ')): ?> · <?= COMPANY_LEGAL_NAME ?> · CNPJ <?= COMPANY_CNPJ ?><?php endif; ?></p>
   </div>
 </footer>
 

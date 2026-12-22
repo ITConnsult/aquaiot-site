@@ -50,13 +50,17 @@ function aquaiot_same_as(): array
 {
     return array_values(array_filter(['https://wa.me/' . WHATSAPP_NUMBER, PLAY_STORE_URL, SOCIAL_INSTAGRAM, SOCIAL_LINKEDIN]));
 }
-// Endereço igual ao do Perfil da Empresa no Google (NAP consistente: nome, endereço e telefone).
-define('COMPANY_STREET',   'R. Antônio Scherer, 333');
-define('COMPANY_DISTRICT', 'Kobrasol');
-define('COMPANY_LOCALITY', 'São José');
+// Sede conforme o cartão CNPJ (o Perfil da Empresa no Google deve ter o mesmo endereço: NAP consistente).
+define('COMPANY_STREET',   'R. Vitor Konder, 223, sala 1108');
+define('COMPANY_DISTRICT', 'Centro');
+define('COMPANY_LOCALITY', 'Florianópolis');
 define('COMPANY_REGION',   'SC');
-define('COMPANY_ZIP',      '88102-090');
-define('COMPANY_CITY',     'R. Antônio Scherer, 333 · Kobrasol, São José/SC');
+define('COMPANY_ZIP',      '88015-400');
+// Dados legais (cartão CNPJ).
+define('COMPANY_LEGAL_NAME',    'AQUAIOT TECNOLOGIA EM GESTAO HIDRICA LTDA');
+define('COMPANY_CNPJ',          '70.771.444/0001-06');
+define('COMPANY_LEGAL_ADDRESS', 'R. Vitor Konder, 223, sala 1108 · Centro, Florianópolis/SC · CEP 88015-400');
+define('COMPANY_CITY',     'R. Vitor Konder, 223, sala 1108 · Centro, Florianópolis/SC');
 
 // ── EQUIPE ──────────────────────────────────────────────────────────────────
 define('TEAM', serialize([

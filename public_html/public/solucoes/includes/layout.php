@@ -279,7 +279,7 @@ table.ficha td{color:var(--white);font-weight:600}
       <a href="/privacidade.php">Privacidade</a>
       <a href="/#contato">Contato</a>
     </nav>
-    <p>© <?= date('Y') ?> AquaIOT · São José (SC), Brasil</p>
+    <p>© <?= date('Y') ?> AquaIOT · Florianópolis (SC), Brasil<?php if (defined('COMPANY_CNPJ')): ?> · <?= COMPANY_LEGAL_NAME ?> · CNPJ <?= COMPANY_CNPJ ?><?php endif; ?></p>
   </div>
 </footer>
 </body>

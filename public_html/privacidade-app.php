@@ -66,7 +66,8 @@ $gf_montserrat_priv = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@
 
     <h2>1. Controlador</h2>
     <p>
-      O controlador dos dados é a <strong class="text-slate-300"><?= htmlspecialchars(SITE_NAME) ?></strong>, contato:
+      O controlador dos dados é a <strong class="text-slate-300"><?= htmlspecialchars(COMPANY_LEGAL_NAME) ?></strong>
+      (<?= htmlspecialchars(SITE_NAME) ?>), CNPJ <?= htmlspecialchars(COMPANY_CNPJ) ?>, com sede na <?= htmlspecialchars(COMPANY_LEGAL_ADDRESS) ?>. Contato:
       <a href="mailto:<?= htmlspecialchars(EMAIL_CONTACT) ?>"><?= htmlspecialchars(EMAIL_CONTACT) ?></a>.
       Quando o aplicativo é usado por um condomínio ou administradora contratante, essa organização decide quem tem acesso
       e quais dados do condomínio são cadastrados.

@@ -13,6 +13,8 @@
       "@type": "Organization",
       "@id": "<?= htmlspecialchars($base_url . '/#empresa', ENT_QUOTES, 'UTF-8') ?>",
       "name": "<?= SITE_NAME ?>",
+      "legalName": <?= json_encode(COMPANY_LEGAL_NAME, JSON_UNESCAPED_UNICODE) ?>,
+      "taxID": "<?= COMPANY_CNPJ ?>",
       "url": "<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>",
       "logo": "<?= htmlspecialchars($base_url . '/image/og-image.png', ENT_QUOTES, 'UTF-8') ?>",
       "telephone": "<?= PHONE_DISPLAY ?>",

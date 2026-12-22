@@ -79,7 +79,7 @@
     </div>
     <div class="section-divider mb-6"></div>
     <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-xs" style="color:var(--gray);">
-      <p>© <?= date('Y') ?> <?= SITE_NAME ?> · Todos os direitos reservados</p>
+      <p>© <?= date('Y') ?> <?= SITE_NAME ?> · <?= COMPANY_LEGAL_NAME ?> · CNPJ <?= COMPANY_CNPJ ?> · Todos os direitos reservados</p>
       <p>IOT · Condomínios Inteligentes · Telemetria de Água</p>
     </div>
   </div>

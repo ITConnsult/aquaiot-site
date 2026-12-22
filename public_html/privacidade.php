@@ -70,7 +70,8 @@ $gf_montserrat_priv = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@
 
     <h2>1. Controlador</h2>
     <p>
-      O controlador dos dados pessoais tratados por meio deste site é a <strong class="text-slate-300"><?= htmlspecialchars(SITE_NAME) ?></strong>,
+      O controlador dos dados pessoais tratados por meio deste site é a <strong class="text-slate-300"><?= htmlspecialchars(COMPANY_LEGAL_NAME) ?></strong>
+      (<?= htmlspecialchars(SITE_NAME) ?>), CNPJ <?= htmlspecialchars(COMPANY_CNPJ) ?>, com sede na <?= htmlspecialchars(COMPANY_LEGAL_ADDRESS) ?>,
       podendo ser contatado pelo e-mail <a href="mailto:<?= htmlspecialchars(EMAIL_CONTACT) ?>"><?= htmlspecialchars(EMAIL_CONTACT) ?></a>
       ou pelo telefone/WhatsApp indicados na página de contato.
     </p>
